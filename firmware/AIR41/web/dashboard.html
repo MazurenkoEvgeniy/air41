@@ -1,0 +1,951 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>AIR 41</title>
+<style>
+  #air41-local {
+    color-scheme: light dark;
+    --bg: light-dark(#f3f4ef, #17201c);
+    --panel: light-dark(#fbfcf8, #202b25);
+    --line: light-dark(#d8e0d7, #35453b);
+    --ink: light-dark(#192c23, #e7efe8);
+    --muted: light-dark(#526759, #a8bcae);
+    --accent: light-dark(#255c43, #a0d7b0);
+    --accent-bg: light-dark(#e0eee3, #304638);
+    --warn: light-dark(#a43229, #ff9e8e);
+    --warn-bg: light-dark(#fae9e4, #4c302b);
+    --white-on-accent: light-dark(#fff, #17281e);
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+    font: 15px/1.45 system-ui, sans-serif;
+    box-sizing: border-box;
+  }
+  #air41-local *, #air41-local *::before, #air41-local *::after { box-sizing: inherit; }
+  #air41-local [hidden] { display: none !important; }
+  #air41-local h1, #air41-local h2, #air41-local p, #air41-local figure { margin: 0; }
+  #air41-local header {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 12px 20px; padding: 13px clamp(13px, 3vw, 30px);
+    background: var(--panel); border-bottom: 1px solid var(--line);
+  }
+  #air41-local .brand { display:flex; align-items:center; gap:9px; font-weight: 820; letter-spacing: .11em; }
+  #air41-local .brand-mark {
+    display: grid; place-content: center; align-items: end; grid-auto-flow: column;
+    gap: 2px; width: 28px; height: 28px; background: var(--accent); border-radius: 7px;
+  }
+  #air41-local .brand-mark i { display:block; width: 2px; height: 5px; background: var(--white-on-accent); }
+  #air41-local .brand-mark i:nth-child(2) { height: 9px; }
+  #air41-local .brand-mark i:nth-child(3) { height: 13px; }
+  #air41-local .navigation { display:flex; align-items:center; flex-wrap: wrap; gap: 3px; }
+  #air41-local button, #air41-local select, #air41-local input {
+    font: inherit; min-height: 36px; color: inherit;
+  }
+  #air41-local button { border: 1px solid transparent; background: transparent; }
+  #air41-local button:focus-visible, #air41-local select:focus-visible, #air41-local input:focus-visible {
+    outline: 2px solid var(--accent); outline-offset: 2px;
+  }
+  #air41-local .navigation button, #air41-local .segment button {
+    color: var(--muted); border-radius: 7px; padding: 5px 11px; font-size: 13px; font-weight: 680;
+  }
+  #air41-local .navigation button[aria-selected="true"], #air41-local .segment button[aria-pressed="true"] {
+    color: var(--accent); background: var(--accent-bg);
+  }
+  #air41-local .connection {
+    display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px;
+    white-space: nowrap;
+  }
+  #air41-local .connection::before { content:""; background: var(--accent); border-radius: 50%; width:7px; height:7px; }
+  #air41-local[data-wifi="ap"] .connection::before { background: var(--warn); }
+  #air41-local .area { padding: clamp(15px, 3vw, 30px); }
+  #air41-local .headline {
+    display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap;
+    column-gap: 15px; row-gap: 5px; margin-bottom: 19px;
+  }
+  #air41-local .headline h1 { font-size: clamp(24px, 3.7vw, 34px); letter-spacing:-.045em; line-height:1.12; }
+  #air41-local .headline p, #air41-local .subtle { font-size:13px; color:var(--muted); }
+  #air41-local .measurements { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom: 15px; }
+  #air41-local .meter {
+    text-align:left; background:var(--panel); border:1px solid var(--line);
+    border-radius:12px; min-width:0; padding:13px 14px 12px;
+  }
+  #air41-local .meter[aria-pressed="true"] { border-color:var(--accent); }
+  #air41-local .meter-label { display:block; color:var(--muted); font-size:13px; font-weight:650; }
+  #air41-local .reading { display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; }
+  #air41-local .value {
+    font-size:clamp(22px, 4.1vw, 38px); letter-spacing:-.045em; font-weight:740;
+    line-height:1.23; font-variant-numeric:tabular-nums;
+  }
+  #air41-local .meter small { color:var(--muted); font-weight:650; }
+  #air41-local .meter-note { display:block; color:var(--muted); font-size:12px; padding-top:4px; }
+  #air41-local .meter-alert, #air41-local .alert-reading { color:var(--warn); }
+  #air41-local .box { min-width: 0; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:15px; }
+  #air41-local .box h2 { font-size:17px; letter-spacing:-.02em; }
+  #air41-local .chart-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px 10px; }
+  #air41-local .segment { display:flex; flex-wrap:wrap; align-items:center; gap:3px; }
+  #air41-local .chart { width:100%; height:222px; display:block; margin-top:10px; overflow:visible; }
+  #air41-local .chart text { font-family: system-ui,sans-serif; font-size:11px; fill:var(--muted); }
+  #air41-local .chart .chart-label { font-size:11px; font-weight:700; fill:var(--ink); }
+  #air41-local .chart .threshold-label { font-size:11px; fill:var(--warn); }
+  #air41-local .chart .grid-line { stroke:var(--line); stroke-width:1; }
+  #air41-local .chart .series-line { fill:none; stroke:var(--accent); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+  #air41-local .chart .threshold-line { stroke:var(--warn); stroke-width:1; stroke-dasharray:4 4; opacity:.75; }
+  #air41-local .chart .data-point { fill:transparent; pointer-events:all; }
+  #air41-local .axis-detail { font-size:12px; color:var(--muted); min-height:20px; padding-top:1px; }
+  #air41-local .form-grid { display:grid; grid-template-columns:minmax(205px, .75fr) minmax(0,1.25fr); gap:13px; }
+  #air41-local form { display:grid; gap:13px; align-content:start; }
+  #air41-local label.field { display:grid; gap:5px; font-size:13px; font-weight:670; }
+  #air41-local select, #air41-local input {
+    width:100%; background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:6px 9px;
+  }
+  #air41-local .action {
+    justify-self:start; min-height:40px; padding:8px 13px; background:var(--accent);
+    color:var(--white-on-accent); border-radius:8px; font-weight:720; font-size:13px;
+  }
+  #air41-local .result { font-size:13px; min-height:19px; color:var(--accent); }
+  #air41-local .epaper-box { display:grid; align-content:start; gap:12px; }
+  #air41-local .epaper {
+    position:relative; width:100%; max-width:500px; aspect-ratio:296/128; container-type:inline-size;
+    color:#171915; background:#f5f2e5; border:1px solid #22281f; border-radius:4px; overflow:hidden;
+  }
+  #air41-local .paper-lead { position:absolute; top:7.8cqw; left:2.7cqw; }
+  #air41-local .paper-caption { font-size:2.9cqw; font-weight:850; }
+  #air41-local .paper-number {
+    font-size:16.8cqw; font-weight:900; letter-spacing:-.055em; line-height:.95;
+    font-variant-numeric:tabular-nums;
+  }
+  #air41-local .paper-status, #air41-local .paper-climate, #air41-local .paper-full-units { display:none; }
+  #air41-local .epaper[data-layout="graph"][data-alert="true"] .paper-number { color:#ad201f; }
+  #air41-local .paper-mini {
+    position:absolute; top:30cqw; left:2.7cqw; width:44cqw;
+    padding-top:1.8cqw; border-top:1px solid #171915; display:grid; grid-template-columns:1fr 1fr;
+    font-size:2.5cqw; font-weight:750;
+  }
+  #air41-local .paper-mini strong { display:block; font-size:5cqw; line-height:1.1; }
+  #air41-local .paper-history {
+    position:absolute; top:7.8cqw; bottom:2.1cqw; left:49.7cqw; right:2.7cqw;
+    padding-left:2.8cqw; border-left:1px solid #171915; font-size:2.9cqw; font-weight:750;
+  }
+  #air41-local .paper-history svg { display:block; width:100%; height:auto; margin-top:1cqw; }
+  #air41-local .epaper[data-layout="large"] .paper-lead { top:8.4cqw; left:7.1cqw; right:34cqw; }
+  #air41-local .epaper[data-layout="large"][data-alert="true"] .paper-lead::before {
+    content:""; position:absolute; top:1cqw; left:-4.4cqw; height:22.2cqw; width:2cqw; background:#ad201f;
+  }
+  #air41-local .epaper[data-layout="large"] .paper-number { font-size:22cqw; margin-top:1cqw; }
+  #air41-local .epaper[data-layout="large"][data-digits="5"] .paper-number { font-size:19cqw; }
+  #air41-local .epaper[data-layout="large"][data-alert="true"] .paper-status {
+    display:grid; place-items:center; position:absolute; top:26.4cqw; left:0; height:5.7cqw;
+    width:28.7cqw; color:#fff; background:#ad201f; font-size:2.5cqw; font-weight:900;
+  }
+  #air41-local .epaper:is([data-layout="large"],[data-layout="co2"]) :is(.paper-mini,.paper-history) { display:none; }
+  #air41-local .epaper[data-layout="large"] .paper-climate {
+    display:grid; gap:3.7cqw; position:absolute; top:8.4cqw; left:68.2cqw; right:2.7cqw;
+    font-size:2.5cqw; font-weight:750;
+  }
+  #air41-local .paper-climate span + span { border-top:1px solid #171915; padding-top:3cqw; }
+  #air41-local .paper-climate strong { display:block; margin-top:.7cqw; font-size:6.4cqw; line-height:1; }
+  #air41-local .epaper[data-layout="co2"] .paper-lead { inset:10.5cqw 25cqw 2.7cqw 2.7cqw; }
+  #air41-local .epaper[data-layout="co2"] .paper-number { font-size:29.5cqw; line-height:1; }
+  #air41-local .epaper[data-layout="co2"][data-digits="5"] .paper-number { font-size:24cqw; }
+  #air41-local .epaper[data-layout="co2"] .paper-caption { display:none; }
+  #air41-local .epaper[data-layout="co2"] .paper-full-units {
+    display:grid; align-content:center; gap:3cqw; position:absolute; top:10.8cqw; bottom:3.4cqw;
+    left:76.4cqw; padding-left:4cqw; border-left:1.7cqw solid #171915; font-size:5.6cqw; font-weight:850;
+  }
+  #air41-local .epaper[data-layout="co2"][data-alert="true"] .paper-full-units { border-color:#ad201f; }
+  #air41-local .paper-full-units strong { font-size:7.1cqw; line-height:1; }
+  #air41-local .network-mode { margin-bottom:12px; }
+  #air41-local .network-info { display:grid; gap:9px; align-content:start; }
+  #air41-local .network-info dl {
+    margin:5px 0 0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px 12px; align-items:baseline;
+  }
+  #air41-local .network-info dt { color:var(--muted); font-size:13px; }
+  #air41-local .network-info dd { margin:0; overflow-wrap:anywhere; font-weight:680; }
+  #air41-local .network-info code { font-size:13px; }
+  @media (max-width:650px) {
+    #air41-local .form-grid { grid-template-columns:1fr; }
+    #air41-local .epaper-box { grid-row:1; }
+  }
+  @media (max-width:450px) {
+    #air41-local header { gap:8px; }
+    #air41-local .navigation { order:3; flex-basis:100%; }
+    #air41-local .meter { padding:9px 6px; }
+    #air41-local .meter-label { font-size:11px; white-space:nowrap; }
+    #air41-local .meter-note { font-size:11px; }
+    #air41-local .measurements { gap:5px; }
+    #air41-local .box { padding:11px; }
+    #air41-local .chart { height:194px; }
+  }
+  @media (pointer:coarse) {
+    #air41-local button, #air41-local select, #air41-local input { min-height:44px; }
+  }
+
+  body { margin:0; min-height:100vh; padding:clamp(6px,2vw,20px); background:light-dark(#e8eee8,#101714); }
+  #air41-local { max-width:1080px; margin:0 auto; }
+  #air41-local button, #air41-local select { cursor:pointer; }
+  #air41-local button:disabled { opacity:.65; cursor:wait; }
+  #air41-local .epaper-header {
+    position:absolute; top:0; left:3.5cqw; right:3.5cqw; height:4.9cqw; display:flex;
+    align-items:center; justify-content:space-between; gap:2cqw; color:#171915;
+    border-bottom:1px solid #171915; font-size:2.9cqw; font-weight:750;
+  }
+  #air41-local .epaper-header span:last-child { font-family:ui-monospace,monospace; }
+  #air41-local .chart .range { fill:var(--accent-bg); opacity:.87; }
+  #air41-local .chart .sample-line { stroke:var(--accent); stroke-dasharray:4 4; opacity:.6; }
+  #air41-local .chart { touch-action:pan-y; }
+  #air41-local .choice-label { font-size:12px; color:var(--muted); }
+  #air41-local .check { display:flex; align-items:center; gap:8px; font-size:14px; }
+  #air41-local .check input { width:auto; accent-color:var(--accent); }
+  #air41-local #panel-mqtt dd { overflow-wrap:anywhere; }
+
+  #air41-local .check input { min-height:0; padding:0; }
+  #air41-local .paper-timer { display:none; }
+  #air41-local .epaper[data-layout="graph"] .paper-status,
+  #air41-local .epaper[data-layout="large"] .paper-status {
+    display:block; position:absolute; top:19cqw; white-space:nowrap; font-size:2.7cqw; font-weight:850;
+  }
+  #air41-local .epaper[data-layout="large"] .paper-status { top:28cqw; }
+  #air41-local .epaper[data-layout="large"][data-alert="true"] .paper-status { display:grid; top:26.4cqw; font-size:2.5cqw; }
+  #air41-local .epaper[data-layout="graph"][data-alert="true"] .paper-status,
+  #air41-local .epaper[data-alert="true"] .paper-timer { color:#ad201f; }
+  #air41-local .epaper[data-layout="large"][data-alert="true"] .paper-timer {
+    display:block; position:absolute; top:28cqw; left:31cqw; font-size:2.7cqw; white-space:nowrap;
+  }
+  #air41-local .paper-full-units small { font-size:2.4cqw; line-height:1.2; }
+  #air41-local .epaper[data-level="1"][data-layout="large"] .paper-lead::before {
+    content:""; position:absolute; top:1cqw; left:-4.4cqw; height:22.2cqw; width:2cqw; border:1px solid;
+  }
+
+  #air41-local .screen-options { display:grid; gap:8px; margin:0; border:1px solid var(--line); padding:10px; min-width:0; }
+  #air41-local .screen-options legend { font-size:13px; font-weight:750; }
+  #air41-local #co2-forecast { margin-top:2px; font-weight:700; color:var(--accent); }
+  #air41-local .paper-forecast {
+    position:absolute; left:36%; right:34%; text-align:center; white-space:nowrap;
+  }
+  #air41-local .paper-custom-minis { display:none; }
+  #air41-local .epaper[data-layout="custom"] .paper-mini,
+  #air41-local .epaper[data-layout="custom"][data-graph="0"] .paper-history { display:none; }
+  #air41-local .epaper[data-layout="custom"] .paper-status {
+    display:block; position:absolute; top:19cqw; white-space:nowrap; font-size:2.7cqw; font-weight:850;
+  }
+  #air41-local .epaper[data-layout="custom"][data-alert="true"] .paper-status,
+  #air41-local .epaper[data-layout="custom"][data-alert="true"][data-main="1"] .paper-number { color:#ad201f; }
+  #air41-local .epaper[data-layout="custom"][data-graph="0"] .paper-number { font-size:22cqw; }
+  #air41-local .epaper[data-layout="custom"][data-graph="0"] .paper-status { left:62.5cqw; }
+  #air41-local .epaper[data-layout="custom"][data-minis="0"] .paper-status { top:31.2cqw; left:0; }
+  #air41-local .epaper[data-layout="custom"][data-minis="0"][data-graph="0"] .paper-number { font-size:30cqw; }
+  #air41-local .epaper[data-layout="custom"][data-minis="0"][data-graph="1"] .paper-number { margin-top:4cqw; }
+  #air41-local .epaper[data-layout="custom"][data-minis="1"] .paper-custom-minis {
+    display:grid; grid-template-columns:1fr 1fr; position:absolute; top:30cqw; left:2.7cqw; right:2.7cqw;
+    border-top:1px solid #171915; padding-top:1.8cqw; font-size:2.5cqw; font-weight:750;
+  }
+  #air41-local .epaper[data-layout="custom"][data-graph="1"] .paper-custom-minis { right:53.4cqw; }
+  #air41-local .paper-custom-minis strong { display:block; font-size:5cqw; line-height:1.1; }
+
+</style>
+</head>
+<body>
+<div id="air41-local" data-wifi="waiting">
+  <header>
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>AIR 41</div>
+    <nav class="navigation" aria-label="Разделы" role="tablist">
+      <button type="button" role="tab" id="tab-main" aria-controls="panel-main" aria-selected="true">Показания</button>
+      <button type="button" role="tab" id="tab-screen" aria-controls="panel-screen" aria-selected="false">Экран</button>
+      <button type="button" role="tab" id="tab-wifi" aria-controls="panel-wifi" aria-selected="false">Wi-Fi</button>
+      <button type="button" role="tab" id="tab-mqtt" aria-controls="panel-mqtt" aria-selected="false">MQTT</button>
+      <button type="button" role="tab" id="tab-sensor" aria-controls="panel-sensor" aria-selected="false">Датчик</button>
+    </nav>
+    <span class="connection" id="network-indicator">Подключение…</span>
+  </header>
+  <main>
+    <section class="area" id="panel-main" role="tabpanel" aria-labelledby="tab-main">
+      <div class="headline"><h1>Воздух дома</h1><p id="sample-status" aria-live="polite">Ожидание данных</p></div>
+      <div class="measurements" role="group" aria-label="Выбрать показатель для графика">
+        <button type="button" class="meter" data-metric="co2" aria-pressed="true">
+          <span class="meter-label">CO₂</span>
+          <span class="reading"><span id="co2-value" class="value">—</span><small>ppm</small></span>
+          <span class="meter-note" id="co2-note"></span>
+          <span class="meter-note" id="co2-forecast" hidden></span>
+        </button>
+        <button type="button" class="meter" data-metric="temperature" aria-pressed="false">
+          <span class="meter-label">Температура</span>
+          <span class="reading"><span id="temperature-value" class="value">—</span><small>°C</small></span>
+        </button>
+        <button type="button" class="meter" data-metric="humidity" aria-pressed="false">
+          <span class="meter-label">Влажность</span>
+          <span class="reading"><span id="humidity-value" class="value">—</span><small>%</small></span>
+        </button>
+      </div>
+      <figure class="box">
+        <div class="chart-head">
+          <h2 id="chart-title">История CO₂</h2>
+          <div class="segment" role="group" aria-label="Период графика">
+            <button type="button" data-hours="6" aria-pressed="true">6 часов</button>
+            <button type="button" data-hours="24" aria-pressed="false">24 часа</button>
+          </div>
+        </div>
+        <svg class="chart" id="chart" role="img" aria-labelledby="chart-title"></svg>
+        <figcaption class="axis-detail" id="chart-detail">Загрузка истории…</figcaption>
+        <p class="choice-label" id="history-storage"></p>
+      </figure>
+    </section>
+
+    <section class="area" id="panel-screen" role="tabpanel" aria-labelledby="tab-screen" hidden>
+      <div class="headline"><h1>Настройки экрана</h1><p>E-Paper 296 × 128</p></div>
+      <div class="form-grid">
+        <form class="box" id="screen-form">
+          <label class="field">Вид экрана
+            <select name="layout"><option value="0">Сводка · показания и график</option><option value="1">Красная метка · крупные цифры</option><option value="2">Единицы сбоку · только CO₂</option><option value="3">Свой экран</option></select>
+          </label>
+          <fieldset class="screen-options" id="custom-options" hidden>
+            <legend>Что показать</legend>
+            <label class="field">Крупный показатель
+              <select name="customMain"><option value="1">CO₂</option><option value="2">Температура</option><option value="3">Влажность</option></select>
+            </label>
+            <label class="field">Малый блок слева
+              <select name="customLeft"><option value="0">Скрыть</option><option value="1">CO₂</option><option value="2" selected>Температура</option><option value="3">Влажность</option></select>
+            </label>
+            <label class="field">Малый блок справа
+              <select name="customRight"><option value="0">Скрыть</option><option value="1">CO₂</option><option value="2">Температура</option><option value="3" selected>Влажность</option></select>
+            </label>
+            <label class="field">График CO₂
+              <select name="customGraph"><option value="1">Показать</option><option value="0">Скрыть</option></select>
+            </label>
+          </fieldset>
+          <label class="field">Обновление экрана
+            <select name="interval"><option value="3">Раз в 3 минуты</option><option value="5">Раз в 5 минут</option><option value="10">Раз в 10 минут</option><option value="15">Раз в 15 минут</option></select>
+          </label>
+          <label class="field">«Растёт» от, ppm
+            <input name="watchThreshold" type="number" min="300" max="5999" step="1" value="800" required>
+          </label>
+          <label class="field">«Пора проветрить» от, ppm
+            <input name="threshold" type="number" min="400" max="6000" step="1" value="1000" required>
+          </label>
+          <button class="action" type="submit">Применить к экрану</button>
+          <p class="result" id="screen-result" aria-live="polite"></p>
+        </form>
+        <figure class="box epaper-box">
+          <h2>Предпросмотр</h2>
+          <div class="epaper" data-layout="graph" data-alert="false" id="epaper">
+            <div class="epaper-header"><span id="epaper-mode">Подключение</span><span class="paper-forecast" id="epaper-forecast"></span><span id="epaper-ip">—</span></div>
+            <div class="paper-lead">
+              <div class="paper-caption" id="paper-caption">CO₂ / ppm</div>
+              <div class="paper-number" id="epaper-co2">—</div>
+              <div class="paper-status"></div><div class="paper-timer"></div>
+            </div>
+            <div class="paper-mini"><span>ТЕМП.<strong data-temperature>—</strong></span><span>ВЛАЖН.<strong data-humidity>—</strong></span></div>
+            <div class="paper-custom-minis">
+              <span><span id="custom-left-label"></span><strong id="custom-left-value"></strong></span>
+              <span><span id="custom-right-label"></span><strong id="custom-right-value"></strong></span>
+            </div>
+            <div class="paper-history">CO₂ за 6 часов
+              <svg viewBox="0 0 130 80" role="img" aria-label="График CO₂ на дисплее">
+                <path d="M6 8V69H125" fill="none" stroke="#171915" stroke-width="1"/>
+                <path id="epaper-threshold" fill="none" stroke="#ad201f" stroke-dasharray="3 3" stroke-width="1"/>
+                <path id="epaper-line" fill="none" stroke="#171915" stroke-width="2"/>
+                <circle id="epaper-point" r="2.1" fill="#171915" visibility="hidden"/>
+              </svg>
+            </div>
+            <div class="paper-climate"><span>ТЕМП.<strong data-temperature>—</strong></span><span>ВЛАЖН.<strong data-humidity>—</strong></span></div>
+            <div class="paper-full-units"><strong>CO₂</strong><span>ppm</span><small id="paper-full-status"></small></div>
+          </div>
+          <figcaption class="subtle">Полное обновление занимает около 19 секунд. Одинаковые кадры пропускаются.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="area" id="panel-wifi" role="tabpanel" aria-labelledby="tab-wifi" hidden>
+      <div class="headline"><h1>Подключение</h1></div>
+      <div class="form-grid">
+        <div class="box network-info" aria-live="polite">
+          <h2 id="wifi-title">Проверка подключения</h2>
+          <dl>
+            <dt>Сеть</dt><dd id="wifi-name">—</dd>
+            <dt>IP устройства</dt><dd><a id="wifi-link"><code id="wifi-address">—</code></a></dd>
+            <dt id="wifi-host-label" hidden>Имя устройства</dt><dd id="wifi-host" hidden><code>air41.local</code></dd>
+          </dl>
+          <p class="subtle" id="wifi-help"></p>
+        </div>
+        <form class="box" id="wifi-form">
+          <h2>Подключить к домашней сети</h2>
+          <label class="field">Имя сети Wi-Fi, 2,4 ГГц
+            <input name="ssid" maxlength="32" placeholder="Имя сети (SSID)" required>
+          </label>
+          <button type="button" id="wifi-scan">Найти сети 2,4 ГГц</button>
+          <label class="field" id="wifi-list-field" hidden>Найденные сети
+            <select id="wifi-list"></select>
+          </label>
+          <p class="subtle" id="wifi-scan-result" aria-live="polite"></p>
+          <label class="field">Пароль сети
+            <input name="password" type="password" maxlength="63" autocomplete="new-password">
+          </label>
+          <button type="submit" class="action">Подключить</button>
+          <p class="result" id="wifi-result" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    <section class="area" id="panel-mqtt" role="tabpanel" aria-labelledby="tab-mqtt" hidden>
+      <div class="headline"><h1>MQTT</h1></div>
+      <div class="form-grid">
+        <div class="box network-info">
+          <h2 id="mqtt-status" aria-live="polite">Проверка подключения</h2>
+          <dl>
+            <dt>Показания</dt><dd><code id="mqtt-state-topic">air41/state</code></dd>
+            <dt>Доступность</dt><dd><code id="mqtt-availability-topic">air41/availability</code></dd>
+          </dl>
+          <p class="subtle">При подключении и каждые 30 секунд AIR 41 публикует CO₂, температуру и влажность.</p>
+        </div>
+        <form class="box" id="mqtt-form">
+          <h2>Брокер</h2>
+          <label class="check"><input type="checkbox" name="enabled" value="1"> Включить MQTT</label>
+          <label class="field">IP-адрес или имя брокера
+            <input name="host" maxlength="127" placeholder="192.168.1.10" autocomplete="off" autocapitalize="none" spellcheck="false">
+          </label>
+          <label class="field">Порт
+            <input name="port" type="number" min="1" max="65535" value="1883" required>
+          </label>
+          <label class="field">Префикс тем
+            <input name="topic" maxlength="96" value="air41" required autocapitalize="none" spellcheck="false">
+          </label>
+          <label class="field">Имя пользователя
+            <input name="username" maxlength="64" autocomplete="off" autocapitalize="none" spellcheck="false">
+          </label>
+          <label class="field">Пароль
+            <input name="password" type="password" maxlength="128" autocomplete="new-password">
+          </label>
+          <label class="check" id="mqtt-clear-password" hidden>
+            <input type="checkbox" name="clearPassword" value="1"> Удалить сохранённый пароль
+          </label>
+          <p class="subtle">Подключение по MQTT/TCP без TLS, для локальной сети.</p>
+          <button type="submit" class="action">Сохранить настройки MQTT</button>
+          <p class="result" id="mqtt-result" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+    <section class="area" id="panel-sensor" role="tabpanel" aria-labelledby="tab-sensor" hidden>
+      <div class="headline"><h1>Датчик SCD41</h1></div>
+      <div class="form-grid">
+        <form class="box" id="offset-form">
+          <h2>Поправка температуры</h2>
+          <label class="field">Прибавить к показанию, °C
+            <input name="offset" type="number" min="-10" max="10" step="0.01" value="0" required>
+          </label>
+          <p class="subtle">Если AIR 41 показывает на 1,5 °C больше термометра рядом, введи −1,5.</p>
+          <button type="submit" class="action">Сохранить поправку</button>
+          <p class="result" id="offset-result" aria-live="polite"></p>
+        </form>
+        <form class="box" id="calibration-form">
+          <h2>Калибровка CO₂</h2>
+          <p class="subtle">Помести AIR 41 рядом с эталонным прибором, где концентрация CO₂ стабильна. Оставь оба прибора там до конца калибровки.</p>
+          <button type="button" id="calibration-start">Начать подготовку</button>
+          <p id="calibration-status" aria-live="polite"></p>
+          <label class="field">CO₂ по эталонному прибору, ppm
+            <input name="reference" type="number" min="400" max="5000" step="1" required>
+          </label>
+          <label class="check"><input type="checkbox" name="confirm" value="1" required> Подтверждаю эталонное значение</label>
+          <button type="submit" class="action" disabled>Калибровать</button>
+          <p class="result" id="calibration-result" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+(() => {
+  const root = document.getElementById("air41-local");
+  const find = selector => root.querySelector(selector);
+  const all = selector => Array.from(root.querySelectorAll(selector));
+  const metrics = {
+    co2: {title:"История CO₂", unit:"ppm", scale:1, nominal:[400,1600], step:400},
+    temperature: {title:"История температуры", unit:"°C", scale:100, nominal:[18,30], step:3},
+    humidity: {title:"История влажности", unit:"%", scale:100, nominal:[20,70], step:10}
+  };
+  const plot = find("#chart");
+  const screenForm = find("#screen-form");
+  const wifiForm = find("#wifi-form");
+  const mqttForm = find("#mqtt-form");
+  const offsetForm = find("#offset-form"), calibrationForm = find("#calibration-form");
+  const levels = ["Норма", "Растёт", "Пора проветрить"];
+  const levelOf = (sample, low, high) => !sample ? -1 : sample.co2 >= high ? 2 : sample.co2 >= low ? 1 : 0;
+  const duration = seconds => seconds < 60 ? "<1 мин" : Math.floor(seconds/60)+" мин";
+  const primaryTab = find("#tab-main");
+  const ns = "http://www.w3.org/2000/svg";
+  const formatted = new Intl.NumberFormat("ru-RU",{maximumFractionDigits:1});
+  let state = null, metric = "co2", hours = 6, history = null, paperHistory = null;
+  let loading = false, generation = 0, haveSettings = false, awaitingNetwork = false;
+  let trace = null, previousMode = null, mqttFormLoaded = false;
+  const fmt = v => formatted.format(v);
+
+  async function api(path, options) {
+    const response = await fetch(path, {cache:"no-store", ...options});
+    const result = await response.json();
+    if (!response.ok) throw Error(result.error || "Ошибка запроса");
+    return result;
+  }
+
+  function selectTab(tab) {
+    for (const button of all(".navigation button")) {
+      const selected = button === tab;
+      button.setAttribute("aria-selected", String(selected));
+      find("#"+button.getAttribute("aria-controls")).hidden = !selected;
+    }
+    if (tab === primaryTab) {
+      requestAnimationFrame(drawHistory);
+      loadHistory();
+    } else if (tab.id === "tab-screen") {
+      refreshPreview();
+      loadPaper();
+    }
+  }
+
+  const tabs = all(".navigation button");
+  tabs.forEach((tab,index) => {
+    tab.addEventListener("click", () => selectTab(tab));
+    tab.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      const next = tabs[(index + (event.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length];
+      selectTab(next);
+      next.focus();
+    });
+  });
+
+  function setActive(selector, chosen) {
+    all(selector).forEach(button => button.setAttribute("aria-pressed", String(button === chosen)));
+  }
+
+  all("[data-metric]").forEach(button => button.addEventListener("click", () => {
+    metric = button.dataset.metric;
+    setActive("[data-metric]",button);
+    history = null;
+    loadHistory();
+  }));
+  all("[data-hours]").forEach(button => button.addEventListener("click", () => {
+    hours = +button.dataset.hours;
+    setActive("[data-hours]",button);
+    history = null;
+    loadHistory();
+  }));
+
+  async function loadHistory() {
+    const request = ++generation;
+    loading = true;
+    drawHistory();
+    try {
+      const result = await api("/api/history?hours="+hours+"&metric="+metric);
+      if (request !== generation) return;
+      history = result;
+    } catch {
+      if (request !== generation) return;
+      history = null;
+    }
+    loading = false;
+    drawHistory();
+  }
+  async function loadPaper() {
+    try {
+      paperHistory = await api("/api/history?hours=6&metric=co2");
+      refreshPreview();
+    } catch {}
+  }
+
+  function lineGroups(rows) {
+    const lists = [];
+    for (const row of rows) {
+      const last = lists.at(-1);
+      if (last && last.at(-1)[0] + 1 === row[0]) last.push(row);
+      else lists.push([row]);
+    }
+    return lists;
+  }
+
+  function addGraphic(parent, tag, attrs, text) {
+    const element = document.createElementNS(ns,tag);
+    Object.entries(attrs).forEach(([key,v]) => element.setAttribute(key,v));
+    if (text !== undefined) element.textContent = text;
+    parent.append(element);
+    return element;
+  }
+
+  function drawHistory() {
+    const width=plot.clientWidth, height=plot.clientHeight;
+    if (!width || !height) return;
+    const type=metrics[metric];
+    find("#chart-title").textContent=type.title;
+    const rows=history?.rows || [];
+    plot.setAttribute("viewBox","0 0 "+width+" "+height);
+    plot.replaceChildren();
+    trace=null;
+    if (!rows.length) {
+      addGraphic(plot,"text",{x:width/2,y:height/2,"text-anchor":"middle"},
+        loading?"Загрузка истории…":history?"Пока нет измерений":"История недоступна");
+      find("#chart-detail").textContent="";
+      return;
+    }
+
+    const bottom=height-25, top=19, left=42, right=width-11;
+    const low=Math.min(...rows.map(row=>row[2]))/type.scale;
+    const high=Math.max(...rows.map(row=>row[3]))/type.scale;
+    let lower=Math.min(type.nominal[0],Math.floor(low/type.step)*type.step);
+    let upper=Math.max(type.nominal[1],Math.ceil(high/type.step)*type.step);
+    let step=type.step;
+    while ((upper-lower)/step>6) step*=2;
+    const newest=history.now;
+    const px = number => right-(newest-number)*(right-left)/(hours*60-1);
+    const py = value => bottom-(value/type.scale-lower)*(bottom-top)/(upper-lower);
+    const points=(rows,i)=>rows.map(row=>px(row[0]).toFixed(1)+","+py(row[i]).toFixed(1)).join(" ");
+    const timeLabel=ago=>ago?"−"+ago+" ч":"сейчас";
+
+    for (let v=lower;v<=upper;v+=step) {
+      const yy=py(v*type.scale);
+      addGraphic(plot,"line",{x1:left,x2:right,y1:yy,y2:yy,class:"grid-line"});
+      addGraphic(plot,"text",{x:left-6,y:yy+4,"text-anchor":"end"},fmt(v));
+    }
+    if (metric==="co2" && state && state.threshold>lower && state.threshold<upper) {
+      const yy=py(state.threshold);
+      addGraphic(plot,"line",{x1:left,x2:right,y1:yy,y2:yy,class:"threshold-line"});
+      addGraphic(plot,"text",{x:left+5,y:yy-5,class:"threshold-label"},"Порог "+state.threshold);
+    }
+    for (const group of lineGroups(rows)) {
+      if (group.length===1) {
+        const [n,avg,min,max]=group[0];
+        addGraphic(plot,"line",{x1:px(n),x2:px(n),y1:py(min),y2:py(max),class:"sample-line"});
+        addGraphic(plot,"circle",{cx:px(n),cy:py(avg),r:3,fill:"var(--accent)"});
+        continue;
+      }
+      addGraphic(plot,"polygon",{points:points(group,3)+" "+points(group.slice().reverse(),2),class:"range"});
+      addGraphic(plot,"polyline",{points:points(group,1),class:"series-line"});
+    }
+    const steps=width<360?2:4;
+    for(let i=0;i<=steps;i++) {
+      addGraphic(plot,"text",{x:left+(right-left)*i/steps,y:height-5,
+        "text-anchor":i===0?"start":i===steps?"end":"middle"},timeLabel(hours*(steps-i)/steps));
+    }
+    const detail = "Мин. "+fmt(low)+" "+type.unit+" · макс. "+fmt(high)+" "+type.unit;
+    find("#chart-detail").textContent=detail;
+    const cursor=addGraphic(plot,"line",{x1:0,x2:0,y1:top,y2:bottom,class:"sample-line",opacity:0});
+    trace = {rows,newest,left,right,px,type,cursor,detail};
+  }
+
+  function inspectPoint(event) {
+    if (!trace) return;
+    const {rows,newest,left,right,px,type,cursor}=trace;
+    const visualX = event.clientX-plot.getBoundingClientRect().left;
+    const fraction = Math.max(0,Math.min(1,(right-visualX)/(right-left)));
+    const minute = newest-Math.round(fraction*(hours*60-1));
+    const row = rows.reduce((best,current)=>Math.abs(current[0]-minute)<Math.abs(best[0]-minute)?current:best);
+    if (Math.abs(row[0]-minute)>Math.max(1,Math.ceil((hours*60)/(right-left)*5))) {
+      cursor.setAttribute("opacity","0");
+      find("#chart-detail").textContent="Нет замеров в этом интервале";
+      return;
+    }
+    const at = px(row[0]);
+    cursor.setAttribute("x1",at);
+    cursor.setAttribute("x2",at);
+    cursor.setAttribute("opacity","1");
+    const label = newest-row[0]===0 ? "Сейчас" : (newest-row[0])+" мин назад";
+    find("#chart-detail").textContent=label+" · "+fmt(row[1]/type.scale)+" "+type.unit+
+      " · мин. "+fmt(row[2]/type.scale)+" · макс. "+fmt(row[3]/type.scale);
+  }
+  plot.addEventListener("pointermove",inspectPoint);
+  plot.addEventListener("click",inspectPoint);
+  plot.addEventListener("pointerleave",()=>{
+    if (!trace) return;
+    trace.cursor.setAttribute("opacity","0");
+    find("#chart-detail").textContent=trace.detail;
+  });
+  new ResizeObserver(drawHistory).observe(plot);
+
+  const paperMetrics = [
+    null, {key:"co2",label:"CO₂",unit:"ppm"}, {key:"temperature",label:"ТЕМП.",unit:"°C"},
+    {key:"humidity",label:"ВЛАЖН.",unit:"%"}
+  ];
+
+  function paperMetricValue(sample, spec) {
+    return sample && spec ? (spec.key==="co2"?String(sample.co2):fmt(sample[spec.key])) : "—";
+  }
+
+  function renderCustomSlots(sample, left, right) {
+    for (const [side,spec] of [["left",left],["right",right]]) {
+      find("#custom-"+side+"-label").textContent=spec
+        ?spec.key==="co2"?"CO₂ / ppm":spec.label:"";
+      find("#custom-"+side+"-value").textContent=spec
+        ?paperMetricValue(sample,spec)+(sample&&spec.key!=="co2"?" "+spec.unit:""):"";
+    }
+  }
+
+  function refreshPreview() {
+    if (!state) return;
+    const sample = state.sample;
+    const threshold = +screenForm.elements.threshold.value || 1000;
+    const paper = find("#epaper");
+    const fields=screenForm.elements;
+    paper.dataset.layout=["graph","large","co2","custom"][Number(fields.layout.value)] || "graph";
+    const custom=paper.dataset.layout==="custom";
+    find("#custom-options").hidden=!custom;
+    const main=paperMetrics[custom?Number(fields.customMain.value):1];
+    const left=paperMetrics[Number(fields.customLeft.value)], right=paperMetrics[Number(fields.customRight.value)];
+    paper.dataset.main=custom?fields.customMain.value:"1";
+    paper.dataset.graph=fields.customGraph.value;
+    paper.dataset.minis=left||right?"1":"0";
+    renderCustomSlots(sample,left,right);
+    const level=levelOf(sample,+screenForm.elements.watchThreshold.value,threshold);
+    const high=level===2;
+    const timer=high?duration(threshold===state.threshold?state.aboveSeconds || 0:0):"";
+    paper.dataset.alert=String(high);
+    paper.dataset.level=String(level);
+    find(".paper-status").textContent=level<0?"":high
+      ?paper.dataset.layout==="large"?"ПРОВЕТРИТЬ":"ПРОВЕТРИТЬ · "+timer:levels[level].toUpperCase();
+    find(".paper-timer").textContent=timer;
+    find("#paper-full-status").textContent=high?"Проветрить · "+timer:levels[level]||"";
+    find("#paper-caption").textContent=main.label+" / "+main.unit;
+    find("#epaper-co2").textContent=paperMetricValue(sample,main);
+    find("#epaper-forecast").textContent=sample && state.forecastMinutes && threshold===state.threshold
+      ?state.threshold+": ~"+state.forecastMinutes+"m":"";
+    paper.dataset.digits=String(String(sample?.co2 ?? "").length);
+    all("[data-temperature]").forEach(value=>value.textContent=sample?fmt(sample.temperature)+" °C":"—");
+    all("[data-humidity]").forEach(value=>value.textContent=sample?fmt(sample.humidity)+" %":"—");
+    find("#epaper-mode").textContent=state.mode==="station"?"● Wi-Fi подключён":state.mode==="ap"?"○ Точка доступа":"Подключение";
+    find("#epaper-ip").textContent=state.mode==="waiting"?"—":state.ip;
+    const rows=paperHistory?.rows || [];
+    const maximum=Math.max(1600,...rows.map(row=>row[1]));
+    const minimum=Math.min(400,...rows.map(row=>row[1]));
+    const x=n=>125-(paperHistory.now-n)*119/359;
+    const y=v=>69-(v-minimum)*61/(maximum-minimum);
+    find("#epaper-line").setAttribute("d",lineGroups(rows).map(group=>group.map((row,i)=>
+      (i?"L":"M")+x(row[0]).toFixed(1)+" "+y(row[1]).toFixed(1)).join(" ")).join(" "));
+    const limit = find("#epaper-threshold");
+    limit.setAttribute("d",threshold>minimum&&threshold<maximum?"M7 "+y(threshold)+"H125":"");
+    const point=find("#epaper-point");
+    const last=rows.at(-1);
+    point.setAttribute("visibility",last?"visible":"hidden");
+    if (last) {
+      point.setAttribute("cx",x(last[0]));
+      point.setAttribute("cy",y(last[1]));
+    }
+  }
+
+  screenForm.addEventListener("input",refreshPreview);
+
+  function renderMqtt(broker) {
+    if (!broker) return;
+    const fields=mqttForm.elements;
+    if (!mqttFormLoaded) {
+      fields.enabled.checked=broker.enabled;
+      fields.host.required=broker.enabled;
+      for (const field of ["host","port","topic","username"]) fields[field].value=broker[field];
+      mqttFormLoaded=true;
+    }
+    fields.password.placeholder=broker.hasPassword?"Пароль сохранён":"Необязательно";
+    find("#mqtt-clear-password").hidden=!broker.hasPassword;
+    fields.clearPassword.disabled=!broker.hasPassword;
+    const status={
+      disabled:"MQTT выключен", wifi:"Ожидает домашнюю сеть", connecting:"Подключается к брокеру",
+      connected:"Подключён к брокеру", retrying:"Брокер недоступен · повтор подключения",
+      rejected:"Брокер отклонил вход · проверь логин и пароль"
+    };
+    find("#mqtt-status").textContent=status[broker.status]||"Проверка подключения";
+    find("#mqtt-state-topic").textContent=broker.topic+"/state";
+    find("#mqtt-availability-topic").textContent=broker.topic+"/availability";
+  }
+
+  async function updateState() {
+    try {
+      state=await api("/api/state");
+    } catch {
+      find("#network-indicator").textContent="Нет связи с устройством";
+      find("#sample-status").textContent="Последние загруженные данные";
+      find("#co2-forecast").hidden=true;
+      find("#epaper-forecast").textContent="";
+      return;
+    }
+    if (!haveSettings) {
+      for (const field of ["layout","interval","threshold","watchThreshold","customMain","customLeft","customRight","customGraph"]) {
+        if (state[field]!=null) screenForm.elements[field].value=state[field];
+      }
+      offsetForm.elements.offset.value=state.temperatureOffset ?? 0;
+      haveSettings=true;
+      if (state.mode==="ap") selectTab(find("#tab-wifi"));
+    }
+    renderMqtt(state.mqtt);
+    const sample = state.sample;
+    const level = levelOf(sample,state.watchThreshold ?? 800,state.threshold);
+    const high = level===2;
+    renderCalibration();
+    root.dataset.wifi=state.mode==="ap"?"ap":"home";
+    find("#co2-value").textContent=sample?.co2 ?? "—";
+    find("#co2-value").classList.toggle("alert-reading",Boolean(high));
+    find("#co2-note").textContent=level<0?"":high?levels[level]+" · "+duration(state.aboveSeconds || 0):levels[level];
+    find("#co2-note").classList.toggle("meter-alert",Boolean(high));
+    const forecast=find("#co2-forecast");
+    forecast.hidden=!sample || !state.forecastMinutes;
+    forecast.textContent=forecast.hidden?"":"До "+state.threshold+" ppm ≈ "+state.forecastMinutes+" мин";
+    find("#temperature-value").textContent=sample?fmt(sample.temperature):"—";
+    find("#humidity-value").textContent=sample?fmt(sample.humidity):"—";
+    find("#sample-status").textContent=sample?"Последний замер · "+state.age+" с назад":"Нет свежих показаний";
+    find("#history-storage").textContent=state.persistent
+      ?"Минутные средние и диапазоны · время работы устройства"
+      :"История в памяти до перезапуска";
+
+    const ap=state.mode==="ap", station=state.mode==="station";
+    find("#network-indicator").textContent=station?"В сети":ap?"Точка доступа":"Подключение";
+    find("#wifi-title").textContent=station?"Подключён к роутеру":ap?"Точка доступа активна":"Подключение к роутеру";
+    find("#wifi-name").textContent=state.ssid||"—";
+    find("#wifi-address").textContent=state.mode==="waiting"?"—":state.ip;
+    const addressLink=find("#wifi-link");
+    if (station && /^\d{1,3}(\.\d{1,3}){3}$/.test(state.ip)) {
+      addressLink.href="http://"+state.ip+"/";
+      addressLink.target="_blank";
+      addressLink.rel="noopener";
+    } else addressLink.removeAttribute("href");
+    find("#wifi-host-label").hidden=find("#wifi-host").hidden=!(station&&state.mdns);
+    find("#wifi-help").textContent=ap
+      ?"AIR41-SETUP открыта. Подключись через QR на дисплее или в настройках Wi-Fi."
+      :state.networkSaved?"Сеть сохранена в памяти ESP32.":"";
+    const result=find("#wifi-result");
+    if (state.connecting) {
+      if (state.pending || awaitingNetwork) result.textContent="Настройки записаны. Проверяю подключение к роутеру…";
+    } else if (state.message) {
+      awaitingNetwork=false;
+      result.textContent=state.message+(state.pending&&!station?" Настройки сохранены для повторной проверки.":"");
+    } else if (station && (awaitingNetwork || previousMode==="ap")) {
+      awaitingNetwork=false;
+      result.textContent="Подключено. Вернись в домашнюю сеть и открой "+state.ip+".";
+    }
+    previousMode=state.mode;
+    refreshPreview();
+  }
+
+  async function submit(event, route, output, after) {
+    event.preventDefault();
+    if (!state?.token) {
+      output.textContent="Нет связи с устройством.";
+      return;
+    }
+    const form=event.currentTarget;
+    const button=form.querySelector("button[type=submit]");
+    button.disabled=true;
+    const body=new URLSearchParams(new FormData(form));
+    body.set("token",state.token);
+    try {
+      await api(route,{method:"POST",body});
+      after();
+      await updateState();
+      drawHistory();
+    } catch(error) { output.textContent=error.message; }
+    finally { button.disabled=false; }
+  }
+  screenForm.addEventListener("submit",event=>submit(event,"/api/screen",find("#screen-result"),()=>{
+    find("#screen-result").textContent="Сохранено. Экран обновится автоматически.";
+  }));
+  find("#wifi-list").addEventListener("change",event=>{
+    if (event.target.value) wifiForm.elements.ssid.value=event.target.value;
+  });
+  find("#wifi-scan").addEventListener("click",async event=>{
+    if (!state?.token) return;
+    const button=event.currentTarget, result=find("#wifi-scan-result"), select=find("#wifi-list");
+    button.disabled=true;
+    find("#wifi-list-field").hidden=true;
+    result.textContent="Ищу сети, которые видит ESP32…";
+    try {
+      await api("/api/networks",{method:"POST",body:new URLSearchParams({token:state.token})});
+      for (let attempt=0;attempt<10;attempt++) {
+        await new Promise(resolve=>setTimeout(resolve,1000));
+        const discovery=await api("/api/networks");
+        if (discovery.scanning) continue;
+        select.replaceChildren(new Option("Выбери сеть",""),...discovery.networks.map(
+          network=>new Option(network.ssid+" · канал "+network.channel,network.ssid)));
+        find("#wifi-list-field").hidden=!discovery.networks.length;
+        result.textContent=discovery.networks.length?"":"ESP32 не нашла доступных сетей 2,4 ГГц.";
+        return;
+      }
+      result.textContent="Поиск ещё идёт. Попробуй снова.";
+    } catch(error) { result.textContent=error.message; }
+    finally { button.disabled=false; }
+  });
+
+  function renderCalibration() {
+    const phase=state.calibration || 0, wait=state.calibrationWait || 0;
+    const status=[
+      "", wait?"Подготовка · осталось "+wait+" с":"Подготовка завершена. Введи эталонное значение.",
+      "Калибровка запрошена", "Калибровка выполняется",
+      "Калибровка выполнена. Поправка датчика "+state.calibrationCorrection+" ppm.",
+      "Калибровка не выполнена. Проверь условия и начни заново.",
+      "Калибровка выполнена. Восстанавливаю измерения."
+    ];
+    const busy=phase===2||phase===3;
+    find("#calibration-status").textContent=status[phase];
+    find("#calibration-start").disabled=busy||!state.sample;
+    calibrationForm.querySelector('[type=submit]').disabled=phase!==1||wait>0||!state.sample;
+  }
+
+  offsetForm.addEventListener("submit",event=>submit(event,"/api/temperature-offset",find("#offset-result"),()=>{
+    find("#offset-result").textContent="Поправка сохранена.";
+  }));
+  find("#calibration-start").addEventListener("click",async event=>{
+    if (!state?.token) return;
+    const button=event.currentTarget, output=find("#calibration-result");
+    button.disabled=true;
+    output.textContent="";
+    calibrationForm.elements.confirm.checked=false;
+    try {
+      await api("/api/calibration",{method:"POST",body:new URLSearchParams({token:state.token,action:"prepare"})});
+      await updateState();
+    } catch(error) { output.textContent=error.message; }
+    finally { renderCalibration(); }
+  });
+  calibrationForm.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if (!state?.token) return;
+    const button=calibrationForm.querySelector('[type=submit]'), output=find("#calibration-result");
+    button.disabled=true;
+    output.textContent="";
+    try {
+      await api("/api/calibration",{method:"POST",body:new URLSearchParams({
+        token:state.token, action:"apply", reference:calibrationForm.elements.reference.value,
+        confirm:calibrationForm.elements.confirm.checked?"1":"0"
+      })});
+      calibrationForm.elements.confirm.checked=false;
+      await updateState();
+    } catch(error) { output.textContent=error.message; }
+    finally { renderCalibration(); }
+  });
+
+  mqttForm.elements.enabled.addEventListener("change",()=>{
+    mqttForm.elements.host.required=mqttForm.elements.enabled.checked;
+  });
+  mqttForm.elements.password.addEventListener("input",()=>{
+    if (mqttForm.elements.password.value) mqttForm.elements.clearPassword.checked=false;
+  });
+  mqttForm.elements.clearPassword.addEventListener("change",()=>{
+    if (mqttForm.elements.clearPassword.checked) mqttForm.elements.password.value="";
+  });
+  mqttForm.addEventListener("submit",event=>submit(event,"/api/mqtt",find("#mqtt-result"),()=>{
+    mqttForm.elements.password.value="";
+    mqttForm.elements.clearPassword.checked=false;
+    mqttFormLoaded=false;
+    find("#mqtt-result").textContent="Настройки MQTT сохранены.";
+  }));
+
+  wifiForm.addEventListener("submit",event=>submit(event,"/api/network",find("#wifi-result"),()=>{
+    awaitingNetwork=true;
+    wifiForm.elements.password.value="";
+    find("#wifi-result").textContent="Настройки записаны. Проверяю подключение к роутеру…";
+  }));
+
+  updateState();
+  loadHistory();
+  setInterval(updateState,5000);
+  setInterval(()=>{
+    if (!find("#panel-main").hidden) loadHistory();
+    if (!find("#panel-screen").hidden) loadPaper();
+  },30000);
+})();
+</script>
+</body></html>
