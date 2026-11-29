@@ -3,142 +3,124 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#20231f">
 <title>AIR 41</title>
+<script src="shtrikh-theme.js"></script>
+<link rel="stylesheet" href="shtrikh.css">
 <style>
-  #air41-local {
-    color-scheme: light dark;
-    --bg: light-dark(#e6ebf1, #171d29);
-    --panel: light-dark(#f1f5fa, #202938);
-    --line: light-dark(#aebdcd, #415368);
-    --ink: light-dark(#172637, #e4ecfa);
-    --muted: light-dark(#4b6075, #aabbd1);
-    --accent: light-dark(#164f9a, #9ec6ff);
-    --accent-bg: light-dark(#cfdded, #2a3d57);
-    --warn: light-dark(#8d3925, #ffb395);
-    --warn-bg: light-dark(#f1ded9, #472e32);
-    --white-on-accent: light-dark(#fff, #172637);
-    color: var(--ink);
-    background: var(--bg);
-    border: 1px solid var(--line);
-    overflow: hidden;
-    font: 15px/1.45 system-ui, sans-serif;
-    box-sizing: border-box;
+  #air41-local { --warn: var(--accent); --series: var(--green); min-height: 100vh; }
+  .air-header { background: var(--rail); color: #f3f2eb; }
+  .air-header-inner {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 10px 18px; max-width: 1240px; margin: auto; padding: 14px clamp(12px, 4vw, 40px);
   }
-  #air41-local *, #air41-local *::before, #air41-local *::after { box-sizing: inherit; }
-  #air41-local [hidden] { display: none !important; }
-  #air41-local h1, #air41-local h2, #air41-local p, #air41-local figure { margin: 0; }
-  #air41-local header {
-    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px 12px;
-    padding:15px clamp(13px, 3vw, 30px); border-bottom:1px solid var(--line);
+  .air-title { display: flex; align-items: center; gap: 10px; font-weight: 820; letter-spacing: .07em; }
+  .air-title .brand-mark { width: 34px; height: 34px; }
+  .air-title .brand-mark svg { width: 23px; height: 23px; }
+  .air-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+  .air-header .button.secondary { color: inherit; border-color: #5b6158; }
+  .air-header .button.secondary:hover,
+  .air-header [data-theme-toggle][aria-checked="true"] { background: #323b3a; }
+  .air-header [data-theme-toggle] { width: 35px; padding: 4px; }
+  .air-header [data-theme-toggle][aria-checked="true"] svg { color: #ecb477; }
+  .air-header .connection { color: #cdd3c9; }
+  [data-wifi="station"] .connection i { color: #a7c8a3; }
+  [data-wifi="ap"] .connection i { color: #efa582; }
+  #network-address { font: .76rem var(--mono); color: #cdd3c9; }
+  .navigation {
+    display: flex; flex-wrap: wrap; gap: 5px; padding: 9px clamp(12px, 4vw, 40px);
+    background: var(--rail); color: #e2e5dd; border-top: 1px solid #474d44;
   }
-  #air41-local .brand { font-weight:800; font-size:16px; letter-spacing:.13em; white-space:nowrap; }
-  #air41-local #settings-toggle {
-    justify-self:end; border:1px solid var(--line); padding:5px 10px; white-space:nowrap; font-size:13px;
+  .navigation .button.secondary { color: inherit; border-color: #5b6158; }
+  .navigation .button.secondary:hover { background: #323b3a; }
+  .navigation .button[aria-selected="true"] { background: #424640; color: #fffdf5; box-shadow: inset 0 -2px #efa582; }
+  @media (max-width: 899px) {
+    .navigation[data-collapsed] { display: none; }
   }
-  #air41-local #settings-toggle:hover { background:var(--accent-bg); }
-  #air41-local .navigation { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:3px; }
-  #air41-local button, #air41-local select, #air41-local input {
-    font: inherit; min-height: 36px; color: inherit;
+  @media (min-width: 900px) {
+    .air-header-inner { max-width: none; padding-inline: 22px; }
+    #settings-toggle { display: none; }
+    .air-layout { display: grid; grid-template-columns: 212px minmax(0, 1fr); min-height: calc(100dvh - 64px); }
+    .navigation { flex-direction: column; flex-wrap: nowrap; gap: 4px; align-items: stretch; padding: 18px 13px; }
+    .navigation .button.secondary { justify-content: start; min-height: 42px; padding-inline: 11px; border-color: transparent; }
+    .navigation .button[aria-selected="true"] { box-shadow: inset 2px 0 #efa582; }
   }
-  #air41-local button { border: 1px solid transparent; background: transparent; }
-  #air41-local button:focus-visible, #air41-local select:focus-visible, #air41-local input:focus-visible {
-    outline: 2px solid var(--accent); outline-offset: 2px;
+  #air41-local main { max-width: 1240px; padding: clamp(19px, 4vw, 38px) clamp(12px, 4vw, 40px) 36px; }
+  .headline {
+    display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+    gap: 5px 16px; margin-bottom: 17px;
   }
-  #air41-local .navigation button, #air41-local .segment button {
-    color: var(--muted); padding: 5px 11px; font-size: 13px; font-weight: 680;
+  .headline h1 { font-size: clamp(1.85rem, 4.5vw, 3.25rem); letter-spacing: -.065em; margin: 0; }
+  .headline p, .subtle, .choice-label { color: var(--muted); font-size: .82rem; }
+  .measurements { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .reading-card { min-width: 0; }
+  .meter {
+    text-align: left; display: grid; align-content: start; gap: 5px; width: 100%;
+    padding: 13px clamp(9px, 2vw, 18px); color: var(--ink);
   }
-  #air41-local .navigation button[aria-selected="true"], #air41-local .segment button[aria-pressed="true"] {
-    color: var(--accent); border-color:var(--accent);
+  .reading-card .meter { border: 0; border-radius: var(--radius) var(--radius) 0 0; background: var(--surface); }
+  .meter:hover .meter-label, .meter[aria-pressed="true"] .meter-label { color: var(--metric-color); }
+  .meter[aria-pressed="true"] { box-shadow: inset 0 3px var(--metric-color); }
+  .meter-label { display: flex; align-items: center; gap: 6px; font-size: .86rem; font-weight: 670; color: var(--muted); }
+  .meter-label svg { color: var(--metric-color); }
+  .meter[data-metric="co2"] { --metric-color: var(--green); }
+  .meter[data-metric="temperature"] { --metric-color: var(--accent); }
+  .meter[data-metric="humidity"] { --metric-color: var(--blue); }
+  #panel-main[data-metric="temperature"] { --series: var(--accent); }
+  #panel-main[data-metric="humidity"] { --series: var(--blue); }
+  .reading { display: flex; align-items: baseline; gap: 5px; white-space: nowrap; }
+  .value { font: 660 clamp(1.45rem, 4.8vw, 2.7rem)/1.04 var(--mono); letter-spacing: -.07em; }
+  .reading small { color: var(--muted); font: .78rem var(--mono); }
+  .meter-note { color: var(--green); font-size: .79rem; }
+  .meter-alert, #co2-forecast { color: var(--warn); font-weight: 700; }
+  .gauge { --limit: 66.67%; margin: 0 clamp(9px, 2vw, 18px) 11px; }
+  .gauge-track {
+    --fill: 0%; position: relative; height: 8px; border-radius: 3px; background: var(--line);
+    background-image: linear-gradient(to right, var(--green) 0 min(var(--limit), var(--fill)),
+      var(--warn) min(var(--limit), var(--fill)) var(--fill), transparent var(--fill));
   }
-  #air41-local .connection {
-    display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px;
-    white-space: nowrap;
+  .gauge-track::after { content: ""; position: absolute; left: var(--limit); top: -2px; bottom: -2px; width: 1px; background: var(--ink); }
+  .gauge-labels { display: flex; justify-content: space-between; gap: 3px; color: var(--muted); font: clamp(.57rem, 1.4vw, .7rem) var(--mono); margin-top: 5px; white-space: nowrap; }
+  .instrument-history { margin: 0; min-width: 0; padding: clamp(10px, 2vw, 19px); }
+  .chart-head { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: center; gap: 7px 10px; }
+  .chart { width: 100%; height: clamp(185px, 31vw, 284px); display: block; margin-top: 11px; overflow: visible; stroke: none; touch-action: pan-y; }
+  .chart text { font: 11px var(--mono); fill: var(--muted); }
+  .chart .chart-label { font-weight: 700; fill: var(--ink); }
+  .chart .threshold-label { fill: var(--warn); }
+  .chart .grid-line { stroke: var(--line); stroke-width: 1; }
+  .chart .series-line { fill: none; stroke: var(--series); stroke-width: 2.4; }
+  .chart .instrument-fill { fill: var(--series); opacity: .11; }
+  .chart .range { fill: var(--series); opacity: .22; }
+  .chart .threshold-line { stroke: var(--warn); stroke-width: 1; stroke-dasharray: 4 4; opacity: .75; }
+  .chart .sample-line { stroke: var(--series); stroke-dasharray: 4 4; }
+  .chart .sample-line:not([opacity]) { opacity: .6; }
+  .chart .data-point { fill: transparent; pointer-events: all; }
+  .axis-detail { font: .74rem/1.4 var(--mono); color: var(--muted); min-height: 20px; }
+  .form-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr); align-items: start; gap: 14px; }
+  .box { margin: 0; padding: clamp(12px, 2.3vw, 20px); }
+  .box h2 { margin-bottom: 4px; }
+  .form, .epaper-box { display: grid; align-content: start; gap: 12px; }
+  .result { font-size: .82rem; color: var(--accent); }
+  .result:empty { display: none; }
+  label.check { display: flex; align-items: center; gap: 8px; }
+  .network-mode { margin-bottom: 12px; }
+  .network-info { display: grid; gap: 9px; }
+  .network-info dl { margin: 5px 0 0; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 9px 12px; align-items: baseline; }
+  .network-info dt { color: var(--muted); font-size: .82rem; }
+  .network-info dd { margin: 0; overflow-wrap: anywhere; font-weight: 660; }
+  .network-info code { font: .77rem var(--mono); }
+  .screen-options { display: grid; gap: 8px; min-width: 0; }
+  @media (max-width: 650px) {
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
+    .epaper-box { grid-row: 1; }
+    .measurements { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .reading-card { grid-column: 1 / -1; }
   }
-  #air41-local .connection::before { content:""; background: var(--accent); border-radius: 50%; width:7px; height:7px; }
-  #air41-local[data-wifi="ap"] .connection::before { background: var(--warn); }
-  #air41-local .area { padding: clamp(15px, 3vw, 30px); }
-  #air41-local .headline {
-    display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap;
-    column-gap: 15px; row-gap: 5px; margin-bottom: 19px;
+  @media (pointer: coarse) {
+    .air-tools .button, .navigation .button, .segment button { min-height: 44px; }
+    .air-header [data-theme-toggle] { min-width: 44px; }
   }
-  #air41-local .headline h1 { font-size: clamp(24px, 3.7vw, 34px); letter-spacing:-.045em; line-height:1.12; }
-  #air41-local .headline p, #air41-local .subtle { font-size:13px; color:var(--muted); }
-  #air41-local .instrument-grid { display:grid; grid-template-columns:minmax(242px,.84fr) minmax(0,1.16fr); gap:clamp(18px,3vw,34px); align-items:start; }
-  #air41-local .measurements { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-width:0; align-content:start; }
-  #air41-local .meter { text-align:left; min-width:0; padding:9px 8px 7px 0; border:0; background:transparent; }
-  #air41-local .meter-label { display:block; color:var(--muted); font-size:13px; font-weight:650; }
-  #air41-local .meter[aria-pressed="true"] .meter-label { color:var(--accent); }
-  #air41-local .meter:hover .meter-label { text-decoration:underline; text-underline-offset:3px; }
-  #air41-local .meter[data-metric="co2"] { grid-column:1/-1; }
-  #air41-local .meter[data-metric="co2"] .meter-label { font-size:15px; }
-  #air41-local .meter[data-metric="co2"] .value {
-    font-size:clamp(55px,9vw,110px); letter-spacing:-.085em; line-height:1.06;
-  }
-  #air41-local .meter[data-metric="co2"][data-digits="5"] .value { font-size:clamp(46px,7.6vw,94px); }
-  #air41-local .meter[data-metric="temperature"],#air41-local .meter[data-metric="humidity"] {
-    border-top:1px solid var(--line); padding-top:11px;
-  }
-  #air41-local .meter[data-metric="humidity"] { border-left:1px solid var(--line); padding-left:16px; }
-  #air41-local .reading { display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
-  #air41-local .value {
-    font-size:clamp(18px,2.9vw,28px); letter-spacing:-.04em; font-weight:740;
-    line-height:1.23; font-variant-numeric:tabular-nums;
-  }
-  #air41-local .meter small { color:var(--muted); font-weight:600; }
-  #air41-local .meter-note { display:block; color:var(--muted); font-size:13px; }
-  #air41-local .meter-alert { color:var(--warn); font-weight:700; }
-  #air41-local .gauge { --limit:66.67%; margin:12px 0 18px; grid-column:1/-1; min-width:0; }
-  #air41-local .gauge-track {
-    --fill:0%; position:relative; height:14px; background:var(--line);
-    background-image:linear-gradient(to right,var(--accent) 0 min(var(--limit),var(--fill)),
-      var(--warn) min(var(--limit),var(--fill)) var(--fill),transparent var(--fill));
-  }
-  #air41-local .gauge-track::before {
-    content:""; position:absolute; inset:0; pointer-events:none;
-    background:repeating-linear-gradient(to right,transparent 0 calc(8.3333% - 3px),var(--bg) calc(8.3333% - 3px) 8.3333%);
-  }
-  #air41-local .gauge-track::after {
-    content:""; position:absolute; left:var(--limit); top:-3px; bottom:-3px; width:1px; background:var(--ink);
-  }
-  #air41-local .gauge-labels { position:relative; display:flex; justify-content:space-between; gap:5px; align-items:baseline; color:var(--muted); font-size:11px; margin-top:5px; white-space:nowrap; }
-  #air41-local #gauge-limit { position:absolute; left:clamp(26%,var(--limit),71%); transform:translateX(-50%); }
-  #air41-local .instrument-history { min-width:0; }
-  #air41-local .instrument-history h2 { font-size:16px; }
-  #air41-local .chart .instrument-fill { fill:var(--accent); opacity:.1; }
-  #air41-local .chart .range { fill:var(--accent); opacity:.22; }
-  #air41-local #sample-status { margin-top:13px; }
-  @media (max-width:620px) {
-    #air41-local .instrument-grid { grid-template-columns:minmax(0,1fr); }
-    #air41-local .instrument-history { border-top:1px solid var(--line); padding-top:13px; }
-    #air41-local .meter[data-metric="co2"] .value { font-size:clamp(62px,14vw,82px); }
-    #air41-local .meter[data-metric="co2"][data-digits="5"] .value { font-size:clamp(54px,12vw,70px); }
-  }
-  #air41-local .box { min-width: 0; background:var(--panel); border:1px solid var(--line); padding:15px; }
-  #air41-local .box h2 { font-size:17px; letter-spacing:-.02em; }
-  #air41-local .chart-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px 10px; }
-  #air41-local .segment { display:flex; flex-wrap:wrap; align-items:center; gap:3px; }
-  #air41-local .chart { width:100%; height:222px; display:block; margin-top:10px; overflow:visible; }
-  #air41-local .chart text { font-family: system-ui,sans-serif; font-size:11px; fill:var(--muted); }
-  #air41-local .chart .chart-label { font-size:11px; font-weight:700; fill:var(--ink); }
-  #air41-local .chart .threshold-label { font-size:11px; fill:var(--warn); }
-  #air41-local .chart .grid-line { stroke:var(--line); stroke-width:1; }
-  #air41-local .chart .series-line { fill:none; stroke:var(--accent); stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
-  #air41-local .chart .threshold-line { stroke:var(--warn); stroke-width:1; stroke-dasharray:4 4; opacity:.75; }
-  #air41-local .chart .data-point { fill:transparent; pointer-events:all; }
-  #air41-local .axis-detail { font-size:12px; color:var(--muted); min-height:20px; padding-top:1px; }
-  #air41-local .form-grid { display:grid; grid-template-columns:minmax(205px, .75fr) minmax(0,1.25fr); gap:13px; }
-  #air41-local form { display:grid; gap:13px; align-content:start; }
-  #air41-local label.field { display:grid; gap:5px; font-size:13px; font-weight:670; }
-  #air41-local select, #air41-local input {
-    width:100%; background:var(--bg); border:1px solid var(--line); border-radius:7px; padding:6px 9px;
-  }
-  #air41-local .action {
-    justify-self:start; min-height:40px; padding:8px 13px; background:var(--accent);
-    color:var(--white-on-accent); border-radius:8px; font-weight:720; font-size:13px;
-  }
-  #air41-local .result { font-size:13px; min-height:19px; color:var(--accent); }
-  #air41-local .epaper-box { display:grid; align-content:start; gap:12px; }
+
   #air41-local .epaper {
     position:relative; width:100%; max-width:500px; aspect-ratio:296/128; container-type:inline-size;
     color:#171915; background:#f5f2e5; border:1px solid #22281f; border-radius:4px; overflow:hidden;
@@ -189,50 +171,12 @@
   }
   #air41-local .epaper[data-layout="co2"][data-alert="true"] .paper-full-units { border-color:#ad201f; }
   #air41-local .paper-full-units strong { font-size:7.1cqw; line-height:1; }
-  #air41-local .network-mode { margin-bottom:12px; }
-  #air41-local .network-info { display:grid; gap:9px; align-content:start; }
-  #air41-local .network-info dl {
-    margin:5px 0 0; display:grid; grid-template-columns:auto minmax(0,1fr); gap:9px 12px; align-items:baseline;
-  }
-  #air41-local .network-info dt { color:var(--muted); font-size:13px; }
-  #air41-local .network-info dd { margin:0; overflow-wrap:anywhere; font-weight:680; }
-  #air41-local .network-info code { font-size:13px; }
-  @media (max-width:650px) {
-    #air41-local .form-grid { grid-template-columns:1fr; }
-    #air41-local .epaper-box { grid-row:1; }
-  }
-  @media (max-width:450px) {
-    #air41-local header { grid-template-columns:auto minmax(0,1fr) auto; gap:8px; }
-    #air41-local .connection { justify-self:center; white-space:normal; font-size:12px; }
-    #air41-local .connection::before { flex:none; }
-    #air41-local .meter-label { font-size:11px; white-space:nowrap; }
-    #air41-local .meter-note { font-size:11px; }
-    #air41-local .box { padding:11px; }
-    #air41-local .chart { height:194px; }
-  }
-  @media (pointer:coarse) {
-    #air41-local button, #air41-local select, #air41-local input { min-height:44px; }
-  }
-
-  body { margin:0; min-height:100vh; padding:clamp(6px,2vw,20px); background:light-dark(#d9e3ee,#10151e); }
-  #air41-local { max-width:1080px; margin:0 auto; }
-  #air41-local button, #air41-local select { cursor:pointer; }
-  #air41-local button:disabled { opacity:.65; cursor:wait; }
   #air41-local .epaper-header {
     position:absolute; top:0; left:3.5cqw; right:3.5cqw; height:4.9cqw; display:flex;
     align-items:center; justify-content:space-between; gap:2cqw; color:#171915;
     border-bottom:1px solid #171915; font-size:2.9cqw; font-weight:750;
   }
   #air41-local .epaper-header span:last-child { font-family:ui-monospace,monospace; }
-  #air41-local .chart .sample-line { stroke:var(--accent); stroke-dasharray:4 4; }
-  #air41-local .chart .sample-line:not([opacity]) { opacity:.6; }
-  #air41-local .chart { touch-action:pan-y; }
-  #air41-local .choice-label { font-size:12px; color:var(--muted); }
-  #air41-local .check { display:flex; align-items:center; gap:8px; font-size:14px; }
-  #air41-local .check input { width:auto; accent-color:var(--accent); }
-  #air41-local #panel-mqtt dd { overflow-wrap:anywhere; }
-
-  #air41-local .check input { min-height:0; padding:0; }
   #air41-local .paper-timer { display:none; }
   #air41-local .epaper[data-layout="graph"] .paper-status,
   #air41-local .epaper[data-layout="large"] .paper-status {
@@ -250,9 +194,6 @@
     content:""; position:absolute; top:1cqw; left:-4.4cqw; height:22.2cqw; width:2cqw; border:1px solid;
   }
 
-  #air41-local .screen-options { display:grid; gap:8px; margin:0; border:1px solid var(--line); padding:10px; min-width:0; }
-  #air41-local .screen-options legend { font-size:13px; font-weight:750; }
-  #air41-local #co2-forecast { margin-top:2px; font-weight:700; color:var(--accent); }
   #air41-local .paper-forecast {
     position:absolute; left:36%; right:34%; text-align:center; white-space:nowrap;
   }
@@ -280,24 +221,40 @@
 </head>
 <body>
 <div id="air41-local" data-wifi="waiting">
-  <header>
-    <div class="brand">AIR 41</div>
-    <span class="connection" id="network-indicator">Подключение…</span>
-    <button type="button" id="settings-toggle" aria-expanded="false" aria-controls="settings-navigation">Настройки</button>
-    <nav class="navigation" id="settings-navigation" aria-label="Разделы" role="tablist" hidden>
-      <button type="button" role="tab" id="tab-main" aria-controls="panel-main" aria-selected="true">Показания</button>
-      <button type="button" role="tab" id="tab-screen" aria-controls="panel-screen" aria-selected="false">Экран</button>
-      <button type="button" role="tab" id="tab-wifi" aria-controls="panel-wifi" aria-selected="false">Wi-Fi</button>
-      <button type="button" role="tab" id="tab-mqtt" aria-controls="panel-mqtt" aria-selected="false">MQTT</button>
-      <button type="button" role="tab" id="tab-sensor" aria-controls="panel-sensor" aria-selected="false">Датчик</button>
-    </nav>
+  <header class="air-header">
+    <div class="air-header-inner">
+      <div class="air-title">
+        <span class="brand-mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h5l8 10h5M3 17h5l8-10h5M5 3v4m14 10v4"/></svg></span>
+        AIR 41
+      </div>
+      <div class="air-tools">
+        <span class="connection"><i aria-hidden="true"></i><span id="network-indicator">Подключение…</span></span>
+        <code id="network-address" hidden></code>
+        <button type="button" class="button compact secondary" data-theme-toggle role="switch" aria-label="Тёмная тема" aria-checked="false" title="Тёмная тема">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15a8 8 0 0 1-11-11 8.5 8.5 0 1 0 11 11Z"/></svg>
+        </button>
+        <button type="button" class="button compact secondary" id="settings-toggle" aria-expanded="false" aria-controls="settings-navigation">Настройки</button>
+      </div>
+    </div>
   </header>
+  <div class="air-layout">
+    <nav class="navigation" id="settings-navigation" aria-label="Разделы AIR 41" role="tablist" data-collapsed>
+      <button type="button" role="tab" class="button compact secondary" id="tab-main" aria-controls="panel-main" aria-selected="true">Показания</button>
+      <button type="button" role="tab" class="button compact secondary" id="tab-screen" aria-controls="panel-screen" aria-selected="false">Экран</button>
+      <button type="button" role="tab" class="button compact secondary" id="tab-wifi" aria-controls="panel-wifi" aria-selected="false">Wi-Fi</button>
+      <button type="button" role="tab" class="button compact secondary" id="tab-mqtt" aria-controls="panel-mqtt" aria-selected="false">MQTT</button>
+      <button type="button" role="tab" class="button compact secondary" id="tab-sensor" aria-controls="panel-sensor" aria-selected="false">Датчик</button>
+    </nav>
   <main>
-    <section class="area" id="panel-main" role="tabpanel" aria-labelledby="tab-main">
-      <div class="instrument-grid">
+    <section class="area" id="panel-main" data-metric="co2" role="tabpanel" aria-labelledby="tab-main">
+      <div class="headline">
+        <h1>Показания</h1>
+        <p id="sample-status" aria-live="polite">Ожидание данных</p>
+      </div>
       <div class="measurements" role="group" aria-label="Выбрать показатель для графика">
+        <div class="reading-card panel">
         <button type="button" class="meter" data-metric="co2" aria-pressed="true">
-          <span class="meter-label">CO₂ сейчас</span>
+          <span class="meter-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h13a2.5 2.5 0 1 0-2.5-2.5M3 12h16a2.5 2.5 0 1 1-2.5 2.5M3 16h8a2.5 2.5 0 1 1-2.5 2.5"/></svg>CO₂ сейчас</span>
           <span class="reading"><span id="co2-value" class="value">—</span><small>ppm</small></span>
           <span class="meter-note" id="co2-note"></span>
           <span class="meter-note" id="co2-forecast" hidden></span>
@@ -306,16 +263,17 @@
           <div class="gauge-track" id="co2-gauge"></div>
           <div class="gauge-labels"><span id="gauge-min">400</span><span id="gauge-limit">Порог 1000</span><span id="gauge-max">1300 ppm</span></div>
         </div>
-        <button type="button" class="meter" data-metric="temperature" aria-pressed="false">
-          <span class="meter-label">Температура</span>
+        </div>
+        <button type="button" class="meter metric" data-metric="temperature" aria-pressed="false">
+          <span class="meter-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14.5V6a3 3 0 1 1 6 0v8.5a5 5 0 1 1-6 0zM12 10v7"/></svg>Температура</span>
           <span class="reading"><span id="temperature-value" class="value">—</span><small>°C</small></span>
         </button>
-        <button type="button" class="meter" data-metric="humidity" aria-pressed="false">
-          <span class="meter-label">Влажность</span>
+        <button type="button" class="meter metric" data-metric="humidity" aria-pressed="false">
+          <span class="meter-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c-4 5-7 8-7 12a7 7 0 1 0 14 0c0-4-3-7-7-12zM8 15a4 4 0 0 0 3 4"/></svg>Влажность</span>
           <span class="reading"><span id="humidity-value" class="value">—</span><small>%</small></span>
         </button>
       </div>
-      <figure class="instrument-history">
+      <figure class="instrument-history panel">
         <div class="chart-head">
           <h2 id="chart-title">История CO₂</h2>
           <div class="segment" role="group" aria-label="Период графика">
@@ -327,14 +285,12 @@
         <figcaption class="axis-detail" id="chart-detail">Загрузка истории…</figcaption>
         <p class="choice-label" id="history-storage"></p>
       </figure>
-      </div>
-      <p class="subtle" id="sample-status" aria-live="polite">Ожидание данных</p>
     </section>
 
     <section class="area" id="panel-screen" role="tabpanel" aria-labelledby="tab-screen" hidden>
       <div class="headline"><h1>Настройки экрана</h1><p>E-Paper 296 × 128</p></div>
       <div class="form-grid">
-        <form class="box" id="screen-form">
+        <form class="box panel form" id="screen-form">
           <label class="field">Вид экрана
             <select name="layout"><option value="0">Сводка · показания и график</option><option value="1">Красная метка · крупные цифры</option><option value="2">Единицы сбоку · только CO₂</option><option value="3">Свой экран</option></select>
           </label>
@@ -362,10 +318,10 @@
           <label class="field">«Пора проветрить» от, ppm
             <input name="threshold" type="number" min="400" max="6000" step="1" value="1000" required>
           </label>
-          <button class="action" type="submit">Применить к экрану</button>
+          <button class="button primary" type="submit">Применить к экрану</button>
           <p class="result" id="screen-result" aria-live="polite"></p>
         </form>
-        <figure class="box epaper-box">
+        <figure class="box panel epaper-box">
           <h2>Предпросмотр</h2>
           <div class="epaper" data-layout="graph" data-alert="false" id="epaper">
             <div class="epaper-header"><span id="epaper-mode">Подключение</span><span class="paper-forecast" id="epaper-forecast"></span><span id="epaper-ip">—</span></div>
@@ -398,7 +354,7 @@
     <section class="area" id="panel-wifi" role="tabpanel" aria-labelledby="tab-wifi" hidden>
       <div class="headline"><h1>Подключение</h1></div>
       <div class="form-grid">
-        <div class="box network-info" aria-live="polite">
+        <div class="box panel network-info" aria-live="polite">
           <h2 id="wifi-title">Проверка подключения</h2>
           <dl>
             <dt>Сеть</dt><dd id="wifi-name">—</dd>
@@ -407,12 +363,12 @@
           </dl>
           <p class="subtle" id="wifi-help"></p>
         </div>
-        <form class="box" id="wifi-form">
+        <form class="box panel form" id="wifi-form">
           <h2>Подключить к домашней сети</h2>
           <label class="field">Имя сети Wi-Fi, 2,4 ГГц
             <input name="ssid" maxlength="32" placeholder="Имя сети (SSID)" required>
           </label>
-          <button type="button" id="wifi-scan">Найти сети 2,4 ГГц</button>
+          <button type="button" class="button secondary" id="wifi-scan">Найти сети 2,4 ГГц</button>
           <label class="field" id="wifi-list-field" hidden>Найденные сети
             <select id="wifi-list"></select>
           </label>
@@ -420,7 +376,7 @@
           <label class="field">Пароль сети
             <input name="password" type="password" maxlength="63" autocomplete="new-password">
           </label>
-          <button type="submit" class="action">Подключить</button>
+          <button type="submit" class="button primary">Подключить</button>
           <p class="result" id="wifi-result" aria-live="polite"></p>
         </form>
       </div>
@@ -428,7 +384,7 @@
     <section class="area" id="panel-mqtt" role="tabpanel" aria-labelledby="tab-mqtt" hidden>
       <div class="headline"><h1>MQTT</h1></div>
       <div class="form-grid">
-        <div class="box network-info">
+        <div class="box panel network-info">
           <h2 id="mqtt-status" aria-live="polite">Проверка подключения</h2>
           <dl>
             <dt>Показания</dt><dd><code id="mqtt-state-topic">air41/state</code></dd>
@@ -436,7 +392,7 @@
           </dl>
           <p class="subtle">При подключении и каждые 30 секунд AIR 41 публикует CO₂, температуру и влажность.</p>
         </div>
-        <form class="box" id="mqtt-form">
+        <form class="box panel form" id="mqtt-form">
           <h2>Брокер</h2>
           <label class="check"><input type="checkbox" name="enabled" value="1"> Включить MQTT</label>
           <label class="field">IP-адрес или имя брокера
@@ -458,7 +414,7 @@
             <input type="checkbox" name="clearPassword" value="1"> Удалить сохранённый пароль
           </label>
           <p class="subtle">Подключение по MQTT/TCP без TLS, для локальной сети.</p>
-          <button type="submit" class="action">Сохранить настройки MQTT</button>
+          <button type="submit" class="button primary">Сохранить настройки MQTT</button>
           <p class="result" id="mqtt-result" aria-live="polite"></p>
         </form>
       </div>
@@ -466,30 +422,31 @@
     <section class="area" id="panel-sensor" role="tabpanel" aria-labelledby="tab-sensor" hidden>
       <div class="headline"><h1>Датчик SCD41</h1></div>
       <div class="form-grid">
-        <form class="box" id="offset-form">
+        <form class="box panel form" id="offset-form">
           <h2>Поправка температуры</h2>
           <label class="field">Прибавить к показанию, °C
             <input name="offset" type="number" min="-10" max="10" step="0.01" value="0" required>
           </label>
           <p class="subtle">Если AIR 41 показывает на 1,5 °C больше термометра рядом, введи −1,5.</p>
-          <button type="submit" class="action">Сохранить поправку</button>
+          <button type="submit" class="button primary">Сохранить поправку</button>
           <p class="result" id="offset-result" aria-live="polite"></p>
         </form>
-        <form class="box" id="calibration-form">
+        <form class="box panel form" id="calibration-form">
           <h2>Калибровка CO₂</h2>
           <p class="subtle">Помести AIR 41 рядом с эталонным прибором, где концентрация CO₂ стабильна. Оставь оба прибора там до конца калибровки.</p>
-          <button type="button" id="calibration-start">Начать подготовку</button>
+          <button type="button" class="button secondary" id="calibration-start">Начать подготовку</button>
           <p id="calibration-status" aria-live="polite"></p>
           <label class="field">CO₂ по эталонному прибору, ppm
             <input name="reference" type="number" min="400" max="5000" step="1" required>
           </label>
           <label class="check"><input type="checkbox" name="confirm" value="1" required> Подтверждаю эталонное значение</label>
-          <button type="submit" class="action" disabled>Калибровать</button>
+          <button type="submit" class="button primary" disabled>Калибровать</button>
           <p class="result" id="calibration-result" aria-live="polite"></p>
         </form>
       </div>
     </section>
   </main>
+  </div>
 </div>
 
 <script>
@@ -532,13 +489,12 @@
       find("#"+button.getAttribute("aria-controls")).hidden = !selected;
     }
     const inSettings = tab !== primaryTab;
-    const navigation = find("#settings-navigation");
     const menuHadFocus = navigation.contains(document.activeElement);
-    navigation.hidden = !inSettings;
+    navigation.toggleAttribute("data-collapsed", !inSettings);
     settingsToggle.setAttribute("aria-expanded",String(inSettings));
     settingsToggle.textContent=inSettings?"К показаниям":"Настройки";
     if (!inSettings) {
-      if (menuHadFocus) settingsToggle.focus();
+      if (menuHadFocus && !wideScreen.matches) settingsToggle.focus();
       requestAnimationFrame(drawHistory);
       loadHistory();
     } else if (tab.id === "tab-screen") {
@@ -548,6 +504,13 @@
   }
 
   const settingsToggle = find("#settings-toggle");
+  const navigation = find("#settings-navigation");
+  const wideScreen = matchMedia("(min-width: 900px)");
+  function updateOrientation() {
+    navigation.setAttribute("aria-orientation", wideScreen.matches ? "vertical" : "horizontal");
+  }
+  updateOrientation();
+  wideScreen.addEventListener("change", updateOrientation);
   settingsToggle.addEventListener("click", () => {
     const inSettings = settingsToggle.getAttribute("aria-expanded") === "true";
     selectTab(inSettings ? primaryTab : find("#tab-screen"));
@@ -557,11 +520,13 @@
   tabs.forEach((tab,index) => {
     tab.addEventListener("click", () => selectTab(tab));
     tab.addEventListener("keydown", (event) => {
-      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const backwards = wideScreen.matches ? "ArrowUp" : "ArrowLeft";
+      const forwards = wideScreen.matches ? "ArrowDown" : "ArrowRight";
+      if (event.key !== backwards && event.key !== forwards) return;
       event.preventDefault();
-      const next = tabs[(index + (event.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length];
+      const next = tabs[(index + (event.key === backwards ? -1 : 1) + tabs.length) % tabs.length];
       selectTab(next);
-      if (next !== primaryTab) next.focus();
+      if (wideScreen.matches || next !== primaryTab) next.focus();
     });
   });
 
@@ -569,9 +534,10 @@
     all(selector).forEach(button => button.setAttribute("aria-pressed", String(button === chosen)));
   }
 
-  all("[data-metric]").forEach(button => button.addEventListener("click", () => {
+  all(".meter[data-metric]").forEach(button => button.addEventListener("click", () => {
     metric = button.dataset.metric;
-    setActive("[data-metric]",button);
+    find("#panel-main").dataset.metric = metric;
+    setActive(".meter[data-metric]",button);
     history = null;
     loadHistory();
   }));
@@ -824,6 +790,7 @@
       state=await api("/api/state");
     } catch {
       find("#network-indicator").textContent="Нет связи с устройством";
+      find("#network-address").hidden=true;
       find("#sample-status").textContent="Последние загруженные данные";
       find("#co2-forecast").hidden=true;
       find("#co2-gauge").style.setProperty("--fill","0%");
@@ -845,7 +812,6 @@
     renderCalibration();
     root.dataset.wifi=state.mode==="ap"?"ap":"home";
     find("#co2-value").textContent=sample?fmt(sample.co2):"—";
-    find('[data-metric="co2"]').dataset.digits=String(sample?.co2 ?? "").length;
     drawGauge(sample,state.watchThreshold ?? 800,state.threshold);
     find("#co2-note").textContent=level<0?"":high?levels[level]+" · "+duration(state.aboveSeconds || 0):levels[level];
     find("#co2-note").classList.toggle("meter-alert",Boolean(high));
@@ -861,6 +827,9 @@
 
     const ap=state.mode==="ap", station=state.mode==="station";
     find("#network-indicator").textContent=station?"В сети":ap?"Точка доступа":"Подключение";
+    const address = find("#network-address");
+    address.textContent = state.ip || "";
+    address.hidden = !state.ip || (!station && !ap);
     find("#wifi-title").textContent=station?"Подключён к роутеру":ap?"Точка доступа активна":"Подключение к роутеру";
     find("#wifi-name").textContent=state.ssid||"—";
     find("#wifi-address").textContent=state.mode==="waiting"?"—":state.ip;
