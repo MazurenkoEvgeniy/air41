@@ -18,6 +18,7 @@
 constexpr uint8_t SDA_PIN = 8;
 constexpr uint8_t SCL_PIN = 9;
 constexpr uint32_t stationTimeout = 32000;
+constexpr uint32_t stationProbeTimeout = 12000;
 constexpr uint32_t minimumFrameGap = 30000;
 constexpr uint32_t calibrationWait = 181000;
 constexpr uint32_t accessGrace = 60000;
@@ -73,6 +74,7 @@ bool candidateReceived = false;
 bool pendingStored = false;
 bool mdnsRunning = false;
 bool stationProbing = false;
+bool stationPinned = false;
 bool targetSeen = false;
 bool listScanning = false;
 String networkList = "[]";
@@ -83,6 +85,7 @@ uint32_t lastNetworkAttempt = 0;
 uint32_t lastDnsAttempt = 0;
 IPAddress previousAddress;
 std::atomic<uint8_t> disconnectReason{0};
+std::atomic<bool> stationAssociated{false};
 
 bool i2cReady = false;
 std::atomic<bool> sensorReady{false};
@@ -247,9 +250,12 @@ bool startAccessPoint() {
 
 void stationEvent(WiFiEvent_t event, WiFiEventInfo_t info) {
     if (event == ARDUINO_EVENT_WIFI_STA_CONNECTED) {
+        stationAssociated.store(true);
+        disconnectReason.store(0);
         Serial.printf("[WiFi] Associated on channel %u; waiting for DHCP\n", info.wifi_sta_connected.channel);
         return;
     }
+    stationAssociated.store(false);
     uint8_t reason = info.wifi_sta_disconnected.reason;
     if (reason != WIFI_REASON_ASSOC_LEAVE && reason != WIFI_REASON_AUTH_LEAVE) {
         disconnectReason.store(reason);
@@ -270,8 +276,14 @@ const char *stationFailure(uint8_t reason) {
         case WIFI_REASON_4WAY_HANDSHAKE_TIMEOUT:
         case WIFI_REASON_HANDSHAKE_TIMEOUT:
             return "Роутер не принял подключение. Проверь пароль Wi-Fi и тип защиты.";
+        case WIFI_REASON_AUTH_EXPIRE:
+        case WIFI_REASON_ASSOC_EXPIRE:
+        case WIFI_REASON_ASSOC_FAIL:
+            return "Истекло время согласования с роутером. ESP32 повторит подключение к сохранённой сети.";
         default:
-            return "ESP32 не получила IP от роутера. Проверь параметры сети и DHCP.";
+            return stationAssociated.load()
+                ? "ESP32 подключилась к роутеру, но не получила IP. Проверь DHCP."
+                : "ESP32 не смогла установить связь с роутером.";
     }
 }
 
@@ -286,13 +298,19 @@ void failStation(const char *message) {
     frameRequested = true;
 }
 
-void connectToTarget(uint8_t channel) {
+void connectToTarget(uint8_t channel, const uint8_t *bssid = nullptr) {
+    stationStarted = millis();
+    stationPinned = bssid != nullptr;
+    stationAssociated.store(false);
+    disconnectReason.store(0);
+    WiFi.setScanMethod(stationPinned ? WIFI_FAST_SCAN : WIFI_ALL_CHANNEL_SCAN);
     if (!WiFi.STA.connect(stationTarget.name,
-                          stationTarget.password[0] ? stationTarget.password : nullptr, channel)) {
+                          stationTarget.password[0] ? stationTarget.password : nullptr, channel, bssid)) {
         failStation("Не удалось начать подключение. Проверь настройки и повтори попытку.");
         return;
     }
-    Serial.printf("[WiFi] Trying requested network, channel hint=%u\n", channel);
+    Serial.printf("[WiFi] Trying requested network: %s, channel hint=%u\n",
+                  stationPinned ? "scanned access point" : "all channels", channel);
 }
 
 void beginStation(const NetworkConfig &configuration, bool stationOnly) {
@@ -300,6 +318,7 @@ void beginStation(const NetworkConfig &configuration, bool stationOnly) {
     stationStarted = lastNetworkAttempt = millis();
     stationTrying = true;
     stationProbing = false;
+    stationPinned = false;
     targetSeen = false;
     stationReady = false;
     stationSaved = false;
@@ -315,6 +334,7 @@ void beginStation(const NetworkConfig &configuration, bool stationOnly) {
     WiFi.setSleep(false);
     if (WiFi.STA.connected()) WiFi.STA.disconnect(false, 1000);
     disconnectReason.store(0);
+    stationAssociated.store(false);
     stationProbing = WiFi.scanNetworks(true, true, false, 240, 0, stationTarget.name) == WIFI_SCAN_RUNNING;
     if (!stationProbing) connectToTarget(0);
 }
@@ -325,9 +345,11 @@ void pollTargetScan() {
     if (count == WIFI_SCAN_RUNNING) return;
     stationProbing = false;
     uint8_t channel = 0;
+    uint8_t bssid[6]{};
     int32_t strength = -128;
     for (int16_t i = 0; i < count && i < 255; ++i) {
         if (WiFi.SSID(i) != stationTarget.name || WiFi.RSSI(i) <= strength) continue;
+        if (!WiFi.BSSID(i, bssid)) continue;
         channel = WiFi.channel(i);
         strength = WiFi.RSSI(i);
         targetSeen = true;
@@ -335,7 +357,7 @@ void pollTargetScan() {
     Serial.printf("[WiFi] Target scan: found=%u channel=%u RSSI=%ld count=%d\n",
                   targetSeen, channel, static_cast<long>(strength), count);
     WiFi.scanDelete();
-    connectToTarget(channel);
+    connectToTarget(channel, targetSeen ? bssid : nullptr);
 }
 
 void pollNetwork() {
@@ -378,10 +400,16 @@ void pollNetwork() {
         frameRequested = true;
         Serial.printf("[WiFi] Station connected at %s; mDNS %s\n", previousAddress.toString().c_str(),
                       mdnsRunning ? "air41.local" : "off");
-    } else if (stationTrying && now - stationStarted >= stationTimeout) {
+    } else if (stationTrying && stationPinned && !stationAssociated.load()
+               && millis() - stationStarted >= stationProbeTimeout) {
+        Serial.printf("[WiFi] Scanned access point did not associate (reason=%u); trying all channels\n",
+                      disconnectReason.load());
+        WiFi.disconnect(false, false);
+        connectToTarget(0);
+    } else if (stationTrying && millis() - stationStarted >= stationTimeout) {
         uint8_t reason = disconnectReason.load();
         Serial.printf("[WiFi] Station timed out; disconnect reason=%u\n", reason);
-        if (accessRunning && (reason == WIFI_REASON_NO_AP_FOUND || reason == 0)) {
+        if (accessRunning && !WiFi.softAPgetStationNum()) {
             Serial.println("[WiFi] Retrying without the setup AP");
             beginStation(stationTarget, true);
         } else {
@@ -425,7 +453,7 @@ void pollNetwork() {
     }
     if (accessRunning && !stationReady && !stationTrying && !listScanning && savedNetwork.name[0]
         && !accessHasClients && now - lastNetworkAttempt >= networkRetry) {
-        beginStation(savedNetwork, false);
+        beginStation(savedNetwork, true);
     }
 }
 
@@ -1050,11 +1078,12 @@ void setup() {
     WiFi.setScanMethod(WIFI_ALL_CHANNEL_SCAN);
     WiFi.onEvent(stationEvent, ARDUINO_EVENT_WIFI_STA_DISCONNECTED);
     WiFi.onEvent(stationEvent, ARDUINO_EVENT_WIFI_STA_CONNECTED);
-    if (pendingStored) {
+    if (savedNetwork.name[0]) {
+        beginStation(savedNetwork, true);
+    } else if (pendingStored) {
         candidatePending = true;
         beginStation(candidate, true);
-    } else if (savedNetwork.name[0]) beginStation(savedNetwork, true);
-    else startAccessPoint();
+    } else startAccessPoint();
     displayReady = display.begin();
     if (!displayReady) Serial.println("[EPD] Could not create display task");
     if (xTaskCreate(runWebTask, "air41-http", 10240, nullptr, 1, nullptr) != pdPASS) {

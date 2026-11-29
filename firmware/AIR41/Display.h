@@ -107,35 +107,48 @@ private:
         delay(1);
     }
 
-    void textAt(int16_t x, int16_t y, const char *text) {
-        paper.setCursor(x, y);
-        paper.print(text);
+    static int16_t textWidth(const char *text) {
+        int16_t width = 0;
+        for (; *text; ++text) {
+            if (const char *glyph = strchr(statusAlphabet, *text)) {
+                width += statusTextAdvances[glyph - statusAlphabet];
+            }
+        }
+        return width;
+    }
+
+    void textAt(int16_t x, int16_t y, const char *text, uint16_t color = GxEPD_BLACK) {
+        for (; *text; ++text) {
+            if (const char *glyph = strchr(statusAlphabet, *text)) {
+                const size_t index = glyph - statusAlphabet;
+                paper.drawBitmap(x, y, statusText[index], statusTextWidth, statusTextHeight, color);
+                x += statusTextAdvances[index];
+            }
+        }
     }
 
     void drawNetwork(const DisplayFrame &frame) {
-        paper.setFont();
-        paper.setTextSize(1);
-        paper.setTextColor(GxEPD_BLACK);
         if (frame.mode == NetworkMode::Station) {
             paper.fillCircle(10, 7, 2, GxEPD_BLACK);
             textAt(17, 4, "Wi-Fi");
-            paper.drawBitmap(51, 4, ConnectedLabel, ConnectedWidth, 7, GxEPD_BLACK);
+            paper.drawBitmap(51, 4, ConnectedLabel, ConnectedLabelWidth, ConnectedLabelHeight, GxEPD_BLACK);
         } else if (frame.mode == NetworkMode::AccessPoint) {
             paper.drawCircle(10, 7, 2, GxEPD_BLACK);
-            paper.drawBitmap(17, 4, AccessPointLabel, AccessPointWidth, 7, GxEPD_BLACK);
+            paper.drawBitmap(17, 4, AccessPointLabel, AccessPointLabelWidth, AccessPointLabelHeight, GxEPD_BLACK);
         } else {
-            paper.drawBitmap(10, 4, ConnectingLabel, ConnectingWidth, 7, GxEPD_BLACK);
+            paper.drawBitmap(10, 4, ConnectingLabel, ConnectingLabelWidth, ConnectingLabelHeight, GxEPD_BLACK);
         }
         if (frame.setupHint) {
             textAt(10, 19, frame.ip);
             paper.drawFastHLine(8, 15, 137, GxEPD_BLACK);
         } else {
-            const int16_t ipX = 286 - 6 * strlen(frame.ip);
+            const int16_t ipX = 286 - textWidth(frame.ip);
             if (frame.forecastMinutes) {
                 char hint[17];
                 snprintf(hint, sizeof(hint), "%u: ~%um", frame.threshold, frame.forecastMinutes);
-                const int16_t width = 6 * strlen(hint);
-                textAt((108 + ipX - width) / 2, 4, hint);
+                const int16_t width = textWidth(hint);
+                constexpr int16_t hintStart = 51 + ConnectedLabelWidth + 6;
+                if (hintStart + width + 3 <= ipX) textAt((hintStart + ipX - width) / 2, 4, hint);
             }
             textAt(ipX, 4, frame.ip);
             paper.drawFastHLine(8, 15, 280, GxEPD_BLACK);
@@ -153,21 +166,19 @@ private:
         const auto ppmY = [=](uint32_t ppm) {
             return bottom - static_cast<int16_t>((ppm - lower) * (bottom - top) / (upper - lower));
         };
-        paper.setFont();
-        paper.setTextColor(GxEPD_BLACK);
-        paper.drawBitmap(156, 25, HistoryLabel, HistoryWidth, 7, GxEPD_BLACK);
+        paper.drawBitmap(156, 25, HistoryLabel, HistoryLabelWidth, HistoryLabelHeight, GxEPD_BLACK);
         paper.drawFastVLine(left, top, bottom - top + 1, GxEPD_BLACK);
         paper.drawFastHLine(left, bottom, right - left + 1, GxEPD_BLACK);
         char label[6];
         snprintf(label, sizeof(label), "%lu", static_cast<unsigned long>(upper));
-        textAt(left - 3 - 6 * strlen(label), top - 3, label);
-        paper.setCursor(left - (lower ? 21 : 9), bottom - 3);
-        paper.print(lower);
+        textAt(left - 3 - textWidth(label), top - 4, label);
+        snprintf(label, sizeof(label), "%u", static_cast<unsigned>(lower));
+        textAt(left - 3 - textWidth(label), bottom - 4, label);
         if (frame.threshold < upper) {
             int16_t at = ppmY(frame.threshold);
             if (at > top + 8 && at < bottom - 8) {
-                paper.setCursor(left - 3 - (frame.threshold >= 1000 ? 24 : 18), at - 3);
-                paper.print(frame.threshold);
+                snprintf(label, sizeof(label), "%u", static_cast<unsigned>(frame.threshold));
+                textAt(left - 3 - textWidth(label), at - 4, label);
             }
             for (int16_t x = left + 2; x + 2 < right; x += 6) {
                 paper.drawFastHLine(x, at, 3, GxEPD_RED);
@@ -192,8 +203,8 @@ private:
             previousY = y;
             havePrevious = true;
         }
-        paper.drawBitmap(left, 114, PastLabel, PastWidth, 7, GxEPD_BLACK);
-        paper.drawBitmap(right - NowWidth + 2, 114, NowLabel, NowWidth, 7, GxEPD_BLACK);
+        paper.drawBitmap(left, 114, PastLabel, PastLabelWidth, PastLabelHeight, GxEPD_BLACK);
+        paper.drawBitmap(right - NowLabelWidth + 2, 114, NowLabel, NowLabelWidth, NowLabelHeight, GxEPD_BLACK);
     }
 
     void drawClimateValue(int16_t x, int16_t baseline, const char *value, bool large) {
@@ -216,8 +227,8 @@ private:
     void drawClimate(const DisplayFrame &frame, int16_t x1, int16_t x2,
                      int16_t labelY, int16_t valueY, bool stack) {
         const int16_t row = stack ? 53 : 0;
-        paper.drawBitmap(x1, labelY, TemperatureLabel, TemperatureWidth, 7, GxEPD_BLACK);
-        paper.drawBitmap(x2, labelY + row, HumidityLabel, HumidityWidth, 7, GxEPD_BLACK);
+        paper.drawBitmap(x1, labelY, TemperatureLabel, TemperatureLabelWidth, TemperatureLabelHeight, GxEPD_BLACK);
+        paper.drawBitmap(x2, labelY + row, HumidityLabel, HumidityLabelWidth, HumidityLabelHeight, GxEPD_BLACK);
         if (!frame.co2) {
             drawClimateValue(x1, valueY, "--", stack);
             drawClimateValue(x2, valueY + row, "--", stack);
@@ -234,20 +245,13 @@ private:
 
     void drawTimer(const DisplayFrame &frame, int16_t x, int16_t y) {
         if (frame.level != Co2Level::High) return;
-        static_assert(243 + 5 * 6 <= 296);
-        paper.setTextColor(GxEPD_RED);
-        paper.setCursor(x, y);
-        if (frame.aboveMinutes) {
-            paper.print(frame.aboveMinutes);
-            paper.print('m');
-        } else {
-            paper.print("<1m");
-        }
-        paper.setTextColor(GxEPD_BLACK);
+        char label[8] = "<1m";
+        if (frame.aboveMinutes) snprintf(label, sizeof(label), "%um", static_cast<unsigned>(frame.aboveMinutes));
+        textAt(x, y, label, GxEPD_RED);
     }
 
-    void drawLevel(const DisplayFrame &frame, int16_t x, int16_t y, bool stacked = false) {
-        static_assert(239 + LevelHighWidth <= 296 && LevelHighWidth + 4 + 5 * 6 <= 136);
+    void drawLevel(const DisplayFrame &frame, int16_t x, int16_t y, bool stacked = false, bool timer = true) {
+        static_assert(LevelHighWidth + 4 + 6 * 6 <= 136);
         switch (frame.level) {
         case Co2Level::Normal:
             paper.drawBitmap(x, y, LevelNormal, LevelNormalWidth, LevelNormalHeight, GxEPD_BLACK);
@@ -257,7 +261,7 @@ private:
             break;
         case Co2Level::High:
             paper.drawBitmap(x, y, LevelHigh, LevelHighWidth, LevelHighHeight, GxEPD_RED);
-            drawTimer(frame, stacked ? x : x + LevelHighWidth + 4, stacked ? y + 13 : y);
+            if (timer) drawTimer(frame, stacked ? x : x + LevelHighWidth + 4, stacked ? y + 13 : y);
             break;
         default:
             break;
@@ -269,7 +273,8 @@ private:
         // Leave at least four modules of white space around the QR code.
         static_assert(labelY - top - setupQRSize >= 15 && 296 - left - setupQRSize >= 15);
         static_assert(left - dividerX > 15 && labelY + ScanLabelHeight <= 128);
-        drawLevel(frame, 54, 36);
+        drawLevel(frame, 54, 36, false, false);
+        drawTimer(frame, 99, 19);
         paper.drawBitmap(8, 36, Co2PpmLabel, Co2PpmLabelWidth, Co2PpmLabelHeight, GxEPD_BLACK);
         drawCo2Number(frame, graphDigits, graphDigitsWidth, graphDigitsHeight, 8, 47, alertColor);
         paper.drawFastHLine(8, 91, 127, GxEPD_BLACK);
@@ -281,50 +286,33 @@ private:
     }
 
     template <size_t GlyphBytes>
-    void drawNumber(const char *value, const uint8_t (&digits)[10][GlyphBytes],
+    void drawNumber(const char *value, const uint8_t (&digits)[sizeof(numberAlphabet) - 1][GlyphBytes],
                     int16_t width, int16_t height, int16_t x, int16_t y, uint16_t color) {
         for (; *value; ++value) {
-            if (*value == '-') {
-                paper.fillRect(x + 2, y + height / 2 - 2, width / 2 - 3, 4, color);
-                x += width / 2;
-            } else if (*value == ',') {
-                paper.fillCircle(x + width / 6, y + height - 4, 2, color);
-                paper.drawLine(x + width / 6, y + height - 3, x + width / 6 - 2, y + height - 1, color);
-                x += width / 3;
-            } else {
-                paper.drawBitmap(x, y, digits[*value - '0'], width, height, color);
-                x += width;
-            }
+            const char *glyph = strchr(numberAlphabet, *value);
+            if (!glyph) continue;
+            paper.drawBitmap(x, y, digits[glyph - numberAlphabet], width, height, color);
+            x += *value == '-' ? width / 2 : *value == ',' ? width / 3 : width;
         }
     }
 
     template <size_t GlyphBytes>
-    void drawCo2Number(const DisplayFrame &frame, const uint8_t (&digits)[10][GlyphBytes],
+    void drawCo2Number(const DisplayFrame &frame, const uint8_t (&digits)[sizeof(numberAlphabet) - 1][GlyphBytes],
                        int16_t width, int16_t height, int16_t x, int16_t y, uint16_t color) {
         char value[6] = "--";
-        if (frame.co2) {
-            snprintf(value, sizeof(value), "%u", static_cast<unsigned>(frame.co2));
-        } else {
-            const int16_t dashWidth = width * 2 / 3;
-            const int16_t dashX = x + (width - dashWidth) / 2;
-            const int16_t dashY = y + height / 2 - 2;
-            paper.fillRect(dashX, dashY, dashWidth, 4, GxEPD_BLACK);
-            paper.fillRect(dashX + width, dashY, dashWidth, 4, GxEPD_BLACK);
-            return;
-        }
-        drawNumber(value, digits, width, height, x, y, color);
+        if (frame.co2) snprintf(value, sizeof(value), "%u", static_cast<unsigned>(frame.co2));
+        drawNumber(value, digits, width, height, x, y, frame.co2 ? color : GxEPD_BLACK);
     }
 
     void metricLabel(ScreenMetric metric, int16_t x, int16_t y, bool primary) {
-        paper.setTextColor(GxEPD_BLACK);
         if (metric == ScreenMetric::Co2) {
             paper.drawBitmap(x, y, Co2PpmLabel, Co2PpmLabelWidth, Co2PpmLabelHeight, GxEPD_BLACK);
         } else if (metric == ScreenMetric::Temperature) {
-            paper.drawBitmap(x, y, TemperatureLabel, TemperatureWidth, 7, GxEPD_BLACK);
-            if (primary) drawClimateValue(x + TemperatureWidth + 8, y + 10, "^C", false);
+            paper.drawBitmap(x, y, TemperatureLabel, TemperatureLabelWidth, TemperatureLabelHeight, GxEPD_BLACK);
+            if (primary) textAt(x + TemperatureLabelWidth + 5, y, "^C");
         } else {
-            paper.drawBitmap(x, y, HumidityLabel, HumidityWidth, 7, GxEPD_BLACK);
-            if (primary) drawClimateValue(x + HumidityWidth + 8, y + 10, "%", false);
+            paper.drawBitmap(x, y, HumidityLabel, HumidityLabelWidth, HumidityLabelHeight, GxEPD_BLACK);
+            if (primary) textAt(x + HumidityLabelWidth + 5, y, "%");
         }
     }
 
@@ -379,9 +367,11 @@ private:
 
     void drawFullCo2(const DisplayFrame &frame, uint16_t alertColor) {
         constexpr int16_t dividerX = 226;
+        constexpr int16_t levelX = dividerX + 6;
         static_assert(8 + 4 * co2DigitsWidth <= dividerX && 8 + 5 * co2CompactDigitsWidth <= dividerX);
         static_assert(34 + co2DigitsHeight <= 128 && 34 + co2CompactDigitsHeight <= 128);
         static_assert(243 + Co2LabelWidth <= 296 && 243 + PpmLabelWidth <= 296);
+        static_assert(levelX + LevelHighWidth <= 296);
         if (frame.co2 < 10000) {
             drawCo2Number(frame, co2Digits, co2DigitsWidth, co2DigitsHeight, 8, 34, GxEPD_BLACK);
         } else {
@@ -392,7 +382,7 @@ private:
         else paper.fillRect(dividerX, 32, 5, 86, alertColor);
         paper.drawBitmap(243, 45, Co2Label, Co2LabelWidth, Co2LabelHeight, GxEPD_BLACK);
         paper.drawBitmap(243, 76, PpmLabel, PpmLabelWidth, PpmLabelHeight, GxEPD_BLACK);
-        drawLevel(frame, 239, 97, true);
+        drawLevel(frame, levelX, 97, true);
     }
 
     void drawLarge(const DisplayFrame &frame, bool high) {
@@ -407,8 +397,8 @@ private:
         if (high) {
             paper.fillRect(8, 28, 6, 66, GxEPD_RED);
             paper.fillRect(21, 103, 85, 17, GxEPD_RED);
-            paper.drawBitmap(21 + (85 - VentilateWidth) / 2, 108, VentilateLabel,
-                             VentilateWidth, 7, GxEPD_WHITE);
+            paper.drawBitmap(21 + (85 - LevelHighWidth) / 2, 108, LevelHigh,
+                             LevelHighWidth, LevelHighHeight, GxEPD_WHITE);
             drawTimer(frame, 112, 108);
         } else {
             if (frame.level == Co2Level::Elevated) paper.drawRect(8, 28, 6, 66, GxEPD_BLACK);
@@ -437,13 +427,11 @@ private:
             paper.fillScreen(GxEPD_WHITE);
             drawNetwork(frame);
             if (frame.colorTest) {
-                paper.setFont();
                 textAt(12, 24, "DISPLAY TEST");
                 paper.fillRect(12, 60, 128, 36, GxEPD_BLACK);
                 paper.fillRect(156, 60, 128, 36, GxEPD_RED);
-                paper.setTextColor(GxEPD_WHITE);
-                textAt(55, 74, "BLACK");
-                textAt(205, 74, "RED");
+                textAt(55, 74, "BLACK", GxEPD_WHITE);
+                textAt(205, 74, "RED", GxEPD_WHITE);
                 continue;
             }
             const bool high = frame.level == Co2Level::High;
