@@ -7,6 +7,7 @@
 #include "AirQuality.h"
 #include "SetupQR.h"
 #include "Co2Digits.h"
+#include "Co2PixelDigits.h"
 
 enum class NetworkMode : uint8_t { Waiting, Station, AccessPoint };
 
@@ -353,9 +354,11 @@ private:
             paper.drawFastVLine(147, 23, 99, GxEPD_BLACK);
             drawHistory(frame);
         } else if (small) {
-            drawNumber(value, largeDigits, largeDigitsWidth, largeDigitsHeight, 8, 34, color);
+            const auto &digits = config.main == ScreenMetric::Co2 ? largeCo2Pixels : largeDigits;
+            drawNumber(value, digits, largeDigitsWidth, largeDigitsHeight, 8, 34, color);
         } else {
-            drawNumber(value, co2Digits, co2DigitsWidth, co2DigitsHeight, 8, 36, color);
+            const auto &digits = config.main == ScreenMetric::Co2 ? fullCo2Pixels : co2Digits;
+            drawNumber(value, digits, co2DigitsWidth, co2DigitsHeight, 8, 36, color);
         }
         drawLevel(frame, config.graph || !small ? 8 : 193, small ? 79 : 115);
         if (small) {
@@ -373,9 +376,9 @@ private:
         static_assert(243 + Co2LabelWidth <= 296 && 243 + PpmLabelWidth <= 296);
         static_assert(levelX + LevelHighWidth <= 296);
         if (frame.co2 < 10000) {
-            drawCo2Number(frame, co2Digits, co2DigitsWidth, co2DigitsHeight, 8, 34, GxEPD_BLACK);
+            drawCo2Number(frame, fullCo2Pixels, co2DigitsWidth, co2DigitsHeight, 8, 34, GxEPD_BLACK);
         } else {
-            drawCo2Number(frame, co2CompactDigits, co2CompactDigitsWidth, co2CompactDigitsHeight,
+            drawCo2Number(frame, fullCompactCo2Pixels, co2CompactDigitsWidth, co2CompactDigitsHeight,
                           8, 34, GxEPD_BLACK);
         }
         if (frame.level == Co2Level::Elevated) paper.drawRect(dividerX, 32, 5, 86, GxEPD_BLACK);
@@ -390,9 +393,9 @@ private:
         static_assert(42 + largeDigitsHeight <= 103 && 42 + compactDigitsHeight <= 103);
         paper.drawBitmap(21, 25, Co2PpmLabel, Co2PpmLabelWidth, Co2PpmLabelHeight, GxEPD_BLACK);
         if (frame.co2 < 10000) {
-            drawCo2Number(frame, largeDigits, largeDigitsWidth, largeDigitsHeight, 21, 42, GxEPD_BLACK);
+            drawCo2Number(frame, largeCo2Pixels, largeDigitsWidth, largeDigitsHeight, 21, 42, GxEPD_BLACK);
         } else {
-            drawCo2Number(frame, compactDigits, compactDigitsWidth, compactDigitsHeight, 21, 42, GxEPD_BLACK);
+            drawCo2Number(frame, largeCompactCo2Pixels, compactDigitsWidth, compactDigitsHeight, 21, 42, GxEPD_BLACK);
         }
         if (high) {
             paper.fillRect(8, 28, 6, 66, GxEPD_RED);
