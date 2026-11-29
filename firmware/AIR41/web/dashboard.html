@@ -8,20 +8,19 @@
 <style>
   #air41-local {
     color-scheme: light dark;
-    --bg: light-dark(#f3f4ef, #17201c);
-    --panel: light-dark(#fbfcf8, #202b25);
-    --line: light-dark(#d8e0d7, #35453b);
-    --ink: light-dark(#192c23, #e7efe8);
-    --muted: light-dark(#526759, #a8bcae);
-    --accent: light-dark(#255c43, #a0d7b0);
-    --accent-bg: light-dark(#e0eee3, #304638);
-    --warn: light-dark(#a43229, #ff9e8e);
-    --warn-bg: light-dark(#fae9e4, #4c302b);
-    --white-on-accent: light-dark(#fff, #17281e);
+    --bg: light-dark(#e6ebf1, #171d29);
+    --panel: light-dark(#f1f5fa, #202938);
+    --line: light-dark(#aebdcd, #415368);
+    --ink: light-dark(#172637, #e4ecfa);
+    --muted: light-dark(#4b6075, #aabbd1);
+    --accent: light-dark(#164f9a, #9ec6ff);
+    --accent-bg: light-dark(#cfdded, #2a3d57);
+    --warn: light-dark(#8d3925, #ffb395);
+    --warn-bg: light-dark(#f1ded9, #472e32);
+    --white-on-accent: light-dark(#fff, #172637);
     color: var(--ink);
     background: var(--bg);
     border: 1px solid var(--line);
-    border-radius: 18px;
     overflow: hidden;
     font: 15px/1.45 system-ui, sans-serif;
     box-sizing: border-box;
@@ -30,19 +29,15 @@
   #air41-local [hidden] { display: none !important; }
   #air41-local h1, #air41-local h2, #air41-local p, #air41-local figure { margin: 0; }
   #air41-local header {
-    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
-    gap: 12px 20px; padding: 13px clamp(13px, 3vw, 30px);
-    background: var(--panel); border-bottom: 1px solid var(--line);
+    display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:10px 12px;
+    padding:15px clamp(13px, 3vw, 30px); border-bottom:1px solid var(--line);
   }
-  #air41-local .brand { display:flex; align-items:center; gap:9px; font-weight: 820; letter-spacing: .11em; }
-  #air41-local .brand-mark {
-    display: grid; place-content: center; align-items: end; grid-auto-flow: column;
-    gap: 2px; width: 28px; height: 28px; background: var(--accent); border-radius: 7px;
+  #air41-local .brand { font-weight:800; font-size:16px; letter-spacing:.13em; white-space:nowrap; }
+  #air41-local #settings-toggle {
+    justify-self:end; border:1px solid var(--line); padding:5px 10px; white-space:nowrap; font-size:13px;
   }
-  #air41-local .brand-mark i { display:block; width: 2px; height: 5px; background: var(--white-on-accent); }
-  #air41-local .brand-mark i:nth-child(2) { height: 9px; }
-  #air41-local .brand-mark i:nth-child(3) { height: 13px; }
-  #air41-local .navigation { display:flex; align-items:center; flex-wrap: wrap; gap: 3px; }
+  #air41-local #settings-toggle:hover { background:var(--accent-bg); }
+  #air41-local .navigation { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:3px; }
   #air41-local button, #air41-local select, #air41-local input {
     font: inherit; min-height: 36px; color: inherit;
   }
@@ -51,10 +46,10 @@
     outline: 2px solid var(--accent); outline-offset: 2px;
   }
   #air41-local .navigation button, #air41-local .segment button {
-    color: var(--muted); border-radius: 7px; padding: 5px 11px; font-size: 13px; font-weight: 680;
+    color: var(--muted); padding: 5px 11px; font-size: 13px; font-weight: 680;
   }
   #air41-local .navigation button[aria-selected="true"], #air41-local .segment button[aria-pressed="true"] {
-    color: var(--accent); background: var(--accent-bg);
+    color: var(--accent); border-color:var(--accent);
   }
   #air41-local .connection {
     display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px;
@@ -69,22 +64,57 @@
   }
   #air41-local .headline h1 { font-size: clamp(24px, 3.7vw, 34px); letter-spacing:-.045em; line-height:1.12; }
   #air41-local .headline p, #air41-local .subtle { font-size:13px; color:var(--muted); }
-  #air41-local .measurements { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom: 15px; }
-  #air41-local .meter {
-    text-align:left; background:var(--panel); border:1px solid var(--line);
-    border-radius:12px; min-width:0; padding:13px 14px 12px;
-  }
-  #air41-local .meter[aria-pressed="true"] { border-color:var(--accent); }
+  #air41-local .instrument-grid { display:grid; grid-template-columns:minmax(242px,.84fr) minmax(0,1.16fr); gap:clamp(18px,3vw,34px); align-items:start; }
+  #air41-local .measurements { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); min-width:0; align-content:start; }
+  #air41-local .meter { text-align:left; min-width:0; padding:9px 8px 7px 0; border:0; background:transparent; }
   #air41-local .meter-label { display:block; color:var(--muted); font-size:13px; font-weight:650; }
-  #air41-local .reading { display:flex; align-items:baseline; gap:5px; flex-wrap:wrap; }
+  #air41-local .meter[aria-pressed="true"] .meter-label { color:var(--accent); }
+  #air41-local .meter:hover .meter-label { text-decoration:underline; text-underline-offset:3px; }
+  #air41-local .meter[data-metric="co2"] { grid-column:1/-1; }
+  #air41-local .meter[data-metric="co2"] .meter-label { font-size:15px; }
+  #air41-local .meter[data-metric="co2"] .value {
+    font-size:clamp(55px,9vw,110px); letter-spacing:-.085em; line-height:1.06;
+  }
+  #air41-local .meter[data-metric="co2"][data-digits="5"] .value { font-size:clamp(46px,7.6vw,94px); }
+  #air41-local .meter[data-metric="temperature"],#air41-local .meter[data-metric="humidity"] {
+    border-top:1px solid var(--line); padding-top:11px;
+  }
+  #air41-local .meter[data-metric="humidity"] { border-left:1px solid var(--line); padding-left:16px; }
+  #air41-local .reading { display:flex; align-items:baseline; gap:6px; white-space:nowrap; }
   #air41-local .value {
-    font-size:clamp(22px, 4.1vw, 38px); letter-spacing:-.045em; font-weight:740;
+    font-size:clamp(18px,2.9vw,28px); letter-spacing:-.04em; font-weight:740;
     line-height:1.23; font-variant-numeric:tabular-nums;
   }
-  #air41-local .meter small { color:var(--muted); font-weight:650; }
-  #air41-local .meter-note { display:block; color:var(--muted); font-size:12px; padding-top:4px; }
-  #air41-local .meter-alert, #air41-local .alert-reading { color:var(--warn); }
-  #air41-local .box { min-width: 0; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:15px; }
+  #air41-local .meter small { color:var(--muted); font-weight:600; }
+  #air41-local .meter-note { display:block; color:var(--muted); font-size:13px; }
+  #air41-local .meter-alert { color:var(--warn); font-weight:700; }
+  #air41-local .gauge { --limit:66.67%; margin:12px 0 18px; grid-column:1/-1; min-width:0; }
+  #air41-local .gauge-track {
+    --fill:0%; position:relative; height:14px; background:var(--line);
+    background-image:linear-gradient(to right,var(--accent) 0 min(var(--limit),var(--fill)),
+      var(--warn) min(var(--limit),var(--fill)) var(--fill),transparent var(--fill));
+  }
+  #air41-local .gauge-track::before {
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(to right,transparent 0 calc(8.3333% - 3px),var(--bg) calc(8.3333% - 3px) 8.3333%);
+  }
+  #air41-local .gauge-track::after {
+    content:""; position:absolute; left:var(--limit); top:-3px; bottom:-3px; width:1px; background:var(--ink);
+  }
+  #air41-local .gauge-labels { position:relative; display:flex; justify-content:space-between; gap:5px; align-items:baseline; color:var(--muted); font-size:11px; margin-top:5px; white-space:nowrap; }
+  #air41-local #gauge-limit { position:absolute; left:clamp(26%,var(--limit),71%); transform:translateX(-50%); }
+  #air41-local .instrument-history { min-width:0; }
+  #air41-local .instrument-history h2 { font-size:16px; }
+  #air41-local .chart .instrument-fill { fill:var(--accent); opacity:.1; }
+  #air41-local .chart .range { fill:var(--accent); opacity:.22; }
+  #air41-local #sample-status { margin-top:13px; }
+  @media (max-width:620px) {
+    #air41-local .instrument-grid { grid-template-columns:minmax(0,1fr); }
+    #air41-local .instrument-history { border-top:1px solid var(--line); padding-top:13px; }
+    #air41-local .meter[data-metric="co2"] .value { font-size:clamp(62px,14vw,82px); }
+    #air41-local .meter[data-metric="co2"][data-digits="5"] .value { font-size:clamp(54px,12vw,70px); }
+  }
+  #air41-local .box { min-width: 0; background:var(--panel); border:1px solid var(--line); padding:15px; }
   #air41-local .box h2 { font-size:17px; letter-spacing:-.02em; }
   #air41-local .chart-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:7px 10px; }
   #air41-local .segment { display:flex; flex-wrap:wrap; align-items:center; gap:3px; }
@@ -172,12 +202,11 @@
     #air41-local .epaper-box { grid-row:1; }
   }
   @media (max-width:450px) {
-    #air41-local header { gap:8px; }
-    #air41-local .navigation { order:3; flex-basis:100%; }
-    #air41-local .meter { padding:9px 6px; }
+    #air41-local header { grid-template-columns:auto minmax(0,1fr) auto; gap:8px; }
+    #air41-local .connection { justify-self:center; white-space:normal; font-size:12px; }
+    #air41-local .connection::before { flex:none; }
     #air41-local .meter-label { font-size:11px; white-space:nowrap; }
     #air41-local .meter-note { font-size:11px; }
-    #air41-local .measurements { gap:5px; }
     #air41-local .box { padding:11px; }
     #air41-local .chart { height:194px; }
   }
@@ -185,7 +214,7 @@
     #air41-local button, #air41-local select, #air41-local input { min-height:44px; }
   }
 
-  body { margin:0; min-height:100vh; padding:clamp(6px,2vw,20px); background:light-dark(#e8eee8,#101714); }
+  body { margin:0; min-height:100vh; padding:clamp(6px,2vw,20px); background:light-dark(#d9e3ee,#10151e); }
   #air41-local { max-width:1080px; margin:0 auto; }
   #air41-local button, #air41-local select { cursor:pointer; }
   #air41-local button:disabled { opacity:.65; cursor:wait; }
@@ -195,8 +224,8 @@
     border-bottom:1px solid #171915; font-size:2.9cqw; font-weight:750;
   }
   #air41-local .epaper-header span:last-child { font-family:ui-monospace,monospace; }
-  #air41-local .chart .range { fill:var(--accent-bg); opacity:.87; }
-  #air41-local .chart .sample-line { stroke:var(--accent); stroke-dasharray:4 4; opacity:.6; }
+  #air41-local .chart .sample-line { stroke:var(--accent); stroke-dasharray:4 4; }
+  #air41-local .chart .sample-line:not([opacity]) { opacity:.6; }
   #air41-local .chart { touch-action:pan-y; }
   #air41-local .choice-label { font-size:12px; color:var(--muted); }
   #air41-local .check { display:flex; align-items:center; gap:8px; font-size:14px; }
@@ -252,26 +281,31 @@
 <body>
 <div id="air41-local" data-wifi="waiting">
   <header>
-    <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>AIR 41</div>
-    <nav class="navigation" aria-label="Разделы" role="tablist">
+    <div class="brand">AIR 41</div>
+    <span class="connection" id="network-indicator">Подключение…</span>
+    <button type="button" id="settings-toggle" aria-expanded="false" aria-controls="settings-navigation">Настройки</button>
+    <nav class="navigation" id="settings-navigation" aria-label="Разделы" role="tablist" hidden>
       <button type="button" role="tab" id="tab-main" aria-controls="panel-main" aria-selected="true">Показания</button>
       <button type="button" role="tab" id="tab-screen" aria-controls="panel-screen" aria-selected="false">Экран</button>
       <button type="button" role="tab" id="tab-wifi" aria-controls="panel-wifi" aria-selected="false">Wi-Fi</button>
       <button type="button" role="tab" id="tab-mqtt" aria-controls="panel-mqtt" aria-selected="false">MQTT</button>
       <button type="button" role="tab" id="tab-sensor" aria-controls="panel-sensor" aria-selected="false">Датчик</button>
     </nav>
-    <span class="connection" id="network-indicator">Подключение…</span>
   </header>
   <main>
     <section class="area" id="panel-main" role="tabpanel" aria-labelledby="tab-main">
-      <div class="headline"><h1>Воздух дома</h1><p id="sample-status" aria-live="polite">Ожидание данных</p></div>
+      <div class="instrument-grid">
       <div class="measurements" role="group" aria-label="Выбрать показатель для графика">
         <button type="button" class="meter" data-metric="co2" aria-pressed="true">
-          <span class="meter-label">CO₂</span>
+          <span class="meter-label">CO₂ сейчас</span>
           <span class="reading"><span id="co2-value" class="value">—</span><small>ppm</small></span>
           <span class="meter-note" id="co2-note"></span>
           <span class="meter-note" id="co2-forecast" hidden></span>
         </button>
+        <div class="gauge" id="gauge" role="img" aria-label="Порог проветривания 1000 ppm">
+          <div class="gauge-track" id="co2-gauge"></div>
+          <div class="gauge-labels"><span id="gauge-min">400</span><span id="gauge-limit">Порог 1000</span><span id="gauge-max">1300 ppm</span></div>
+        </div>
         <button type="button" class="meter" data-metric="temperature" aria-pressed="false">
           <span class="meter-label">Температура</span>
           <span class="reading"><span id="temperature-value" class="value">—</span><small>°C</small></span>
@@ -281,7 +315,7 @@
           <span class="reading"><span id="humidity-value" class="value">—</span><small>%</small></span>
         </button>
       </div>
-      <figure class="box">
+      <figure class="instrument-history">
         <div class="chart-head">
           <h2 id="chart-title">История CO₂</h2>
           <div class="segment" role="group" aria-label="Период графика">
@@ -293,6 +327,8 @@
         <figcaption class="axis-detail" id="chart-detail">Загрузка истории…</figcaption>
         <p class="choice-label" id="history-storage"></p>
       </figure>
+      </div>
+      <p class="subtle" id="sample-status" aria-live="polite">Ожидание данных</p>
     </section>
 
     <section class="area" id="panel-screen" role="tabpanel" aria-labelledby="tab-screen" hidden>
@@ -495,7 +531,14 @@
       button.setAttribute("aria-selected", String(selected));
       find("#"+button.getAttribute("aria-controls")).hidden = !selected;
     }
-    if (tab === primaryTab) {
+    const inSettings = tab !== primaryTab;
+    const navigation = find("#settings-navigation");
+    const menuHadFocus = navigation.contains(document.activeElement);
+    navigation.hidden = !inSettings;
+    settingsToggle.setAttribute("aria-expanded",String(inSettings));
+    settingsToggle.textContent=inSettings?"К показаниям":"Настройки";
+    if (!inSettings) {
+      if (menuHadFocus) settingsToggle.focus();
       requestAnimationFrame(drawHistory);
       loadHistory();
     } else if (tab.id === "tab-screen") {
@@ -503,6 +546,12 @@
       loadPaper();
     }
   }
+
+  const settingsToggle = find("#settings-toggle");
+  settingsToggle.addEventListener("click", () => {
+    const inSettings = settingsToggle.getAttribute("aria-expanded") === "true";
+    selectTab(inSettings ? primaryTab : find("#tab-screen"));
+  });
 
   const tabs = all(".navigation button");
   tabs.forEach((tab,index) => {
@@ -512,7 +561,7 @@
       event.preventDefault();
       const next = tabs[(index + (event.key === "ArrowLeft" ? -1 : 1) + tabs.length) % tabs.length];
       selectTab(next);
-      next.focus();
+      if (next !== primaryTab) next.focus();
     });
   });
 
@@ -619,6 +668,7 @@
         addGraphic(plot,"circle",{cx:px(n),cy:py(avg),r:3,fill:"var(--accent)"});
         continue;
       }
+      addGraphic(plot,"polygon",{points:points(group,1)+" "+px(group.at(-1)[0])+","+bottom+" "+px(group[0][0])+","+bottom,class:"instrument-fill"});
       addGraphic(plot,"polygon",{points:points(group,3)+" "+points(group.slice().reverse(),2),class:"range"});
       addGraphic(plot,"polyline",{points:points(group,1),class:"series-line"});
     }
@@ -755,6 +805,20 @@
     find("#mqtt-availability-topic").textContent=broker.topic+"/availability";
   }
 
+  function drawGauge(sample, watch, threshold) {
+    const lower = Math.min(400,watch-100);
+    const upper = Math.max(1300,threshold+300);
+    const percent = value => Math.max(0,Math.min(100,100*(value-lower)/(upper-lower)))+"%";
+    const track = find("#co2-gauge");
+    track.style.setProperty("--fill",sample ? percent(sample.co2) : "0%");
+    const gauge=find("#gauge");
+    gauge.style.setProperty("--limit",percent(threshold));
+    gauge.setAttribute("aria-label","Порог проветривания "+fmt(threshold)+" ppm");
+    find("#gauge-min").textContent=fmt(lower);
+    find("#gauge-limit").textContent="Порог "+fmt(threshold);
+    find("#gauge-max").textContent=fmt(upper)+" ppm";
+  }
+
   async function updateState() {
     try {
       state=await api("/api/state");
@@ -762,6 +826,7 @@
       find("#network-indicator").textContent="Нет связи с устройством";
       find("#sample-status").textContent="Последние загруженные данные";
       find("#co2-forecast").hidden=true;
+      find("#co2-gauge").style.setProperty("--fill","0%");
       find("#epaper-forecast").textContent="";
       return;
     }
@@ -779,8 +844,9 @@
     const high = level===2;
     renderCalibration();
     root.dataset.wifi=state.mode==="ap"?"ap":"home";
-    find("#co2-value").textContent=sample?.co2 ?? "—";
-    find("#co2-value").classList.toggle("alert-reading",Boolean(high));
+    find("#co2-value").textContent=sample?fmt(sample.co2):"—";
+    find('[data-metric="co2"]').dataset.digits=String(sample?.co2 ?? "").length;
+    drawGauge(sample,state.watchThreshold ?? 800,state.threshold);
     find("#co2-note").textContent=level<0?"":high?levels[level]+" · "+duration(state.aboveSeconds || 0):levels[level];
     find("#co2-note").classList.toggle("meter-alert",Boolean(high));
     const forecast=find("#co2-forecast");
